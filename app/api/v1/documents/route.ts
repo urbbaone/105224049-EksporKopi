@@ -1,0 +1,151 @@
+// app/api/v1/documents/route.ts
+// Route Handler API v1 untuk koleksi Document: GET (list + filter + pagination) & POST (create)
+
+import { NextRequest, NextResponse } from "next/server";
+import db from "@/src/lib/db";
+import type { Prisma } from "@/src/generated/prisma/client";
+import {
+  createDocumentV1Schema,
+  documentQueryV1Schema,
+} from "@/src/lib/api/document-schema";
+import {
+  parseJsonBody,
+  problemResponse,
+  validationProblem,
+} from "@/src/lib/api/problem";
+
+/**
+ * GET /api/v1/documents
+ * Mengambil koleksi dokumen dengan validasi query Zod, filter model Document,
+ * paginasi, dan total metadata melalui transaksi Prisma.
+ */
+export async function GET(request: NextRequest) {
+  const instance = request.nextUrl.pathname;
+  const rawQuery = Object.fromEntries(request.nextUrl.searchParams.entries());
+
+  const parsedQuery = documentQueryV1Schema.safeParse(rawQuery);
+  if (!parsedQuery.success) {
+    return problemResponse({
+      type: "https://api.nusantara-coffee.local/problems/invalid-query",
+      title: "Bad Request",
+      status: 400,
+      detail: "Parameter query tidak valid.",
+      instance,
+      errors: parsedQuery.error.issues.map((issue) => ({
+        field: issue.path.length > 0 ? issue.path.join(".") : "_query",
+        message: issue.message,
+      })),
+    });
+  }
+
+  const { page, limit, status, type, grade, origin, q, sortBy, sortOrder } =
+    parsedQuery.data;
+
+  const where: Prisma.DocumentWhereInput = {
+    ...(status ? { status } : {}),
+    ...(type ? { type } : {}),
+    ...(grade ? { grade } : {}),
+    ...(origin ? { origin: { contains: origin, mode: "insensitive" } } : {}),
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { origin: { contains: q, mode: "insensitive" } },
+            { uploader: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  const skip = (page - 1) * limit;
+
+  try {
+    const [documents, total] = await db.$transaction([
+      db.document.findMany({
+        where,
+        orderBy: { [sortBy]: sortOrder },
+        skip,
+        take: limit,
+      }),
+      db.document.count({ where }),
+    ]);
+
+    return NextResponse.json(
+      {
+        data: documents,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("[GET /api/v1/documents] Error:", error);
+    return problemResponse({
+      type: "https://api.nusantara-coffee.local/problems/internal-error",
+      title: "Internal Server Error",
+      status: 500,
+      detail: "Gagal mengambil daftar dokumen.",
+      instance,
+    });
+  }
+}
+
+/**
+ * POST /api/v1/documents
+ * Membuat dokumen ekspor baru dengan parsing JSON aman, validasi Zod (422),
+ * dan mengembalikan status 201 beserta header Location.
+ */
+export async function POST(request: NextRequest) {
+  const instance = request.nextUrl.pathname;
+
+  const bodyResult = await parseJsonBody(request);
+  if (!bodyResult.ok) {
+    return bodyResult.response;
+  }
+
+  const parsedBody = createDocumentV1Schema.safeParse(bodyResult.data);
+  if (!parsedBody.success) {
+    return validationProblem(parsedBody.error, instance);
+  }
+
+  const { title, type, status, origin, grade, uploader, notes, sizeKB } =
+    parsedBody.data;
+
+  try {
+    const document = await db.document.create({
+      data: {
+        title,
+        type,
+        status: status ?? "Pending",
+        origin,
+        grade,
+        uploader,
+        notes: notes ?? null,
+        sizeKB: sizeKB ?? 0,
+      },
+    });
+
+    return NextResponse.json(
+      { data: document },
+      {
+        status: 201,
+        headers: {
+          Location: `/api/v1/documents/${document.id}`,
+        },
+      }
+    );
+  } catch (error) {
+    console.error("[POST /api/v1/documents] Error:", error);
+    return problemResponse({
+      type: "https://api.nusantara-coffee.local/problems/internal-error",
+      title: "Internal Server Error",
+      status: 500,
+      detail: "Gagal menyimpan dokumen baru.",
+      instance,
+    });
+  }
+}

@@ -1,0 +1,582 @@
+openapi: 3.1.0
+info:
+  title: Nusantara Coffee Export Documents API
+  version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: >
+    REST API v1 untuk manajemen dokumen ekspor kopi (resource utama Document)
+    menggunakan Next.js App Router, Prisma, PostgreSQL, validasi Zod, dan
+    format error RFC 9457 Problem Details.
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Server pengembangan lokal
+
+security: []
+
+tags:
+  - name: Documents
+    description: Operasi koleksi, detail, pembaruan parsial, penghapusan, dan relasi dokumen ekspor kopi
+
+paths:
+  /documents:
+    get:
+      tags:
+        - Documents
+      summary: Ambil daftar dokumen ekspor kopi
+      description: >
+        Mengambil koleksi dokumen dengan validasi query parameter, filter sesuai
+        model Document, paginasi (maksimal 50 per halaman), dan metadata total
+        melalui transaksi Prisma.
+      operationId: listDocuments
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Nomor halaman (bilangan bulat >= 1)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          description: Jumlah item per halaman (1..50)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: status
+          in: query
+          required: false
+          description: Filter status dokumen
+          schema:
+            $ref: "#/components/schemas/DocumentStatus"
+        - name: type
+          in: query
+          required: false
+          description: Filter jenis dokumen
+          schema:
+            $ref: "#/components/schemas/DocumentType"
+        - name: grade
+          in: query
+          required: false
+          description: Filter grade kopi
+          schema:
+            $ref: "#/components/schemas/CoffeeGrade"
+        - name: origin
+          in: query
+          required: false
+          description: Filter asal daerah kopi (case-insensitive contains)
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+        - name: q
+          in: query
+          required: false
+          description: Pencarian pada title, origin, atau uploader
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: sortBy
+          in: query
+          required: false
+          description: Field pengurutan
+          schema:
+            type: string
+            enum:
+              - createdAt
+              - updatedAt
+              - title
+              - status
+              - sizeKB
+            default: createdAt
+        - name: sortOrder
+          in: query
+          required: false
+          description: Arah pengurutan
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: desc
+      responses:
+        "200":
+          description: Daftar dokumen beserta metadata paginasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "500":
+          $ref: "#/components/responses/InternalErrorProblem"
+
+    post:
+      tags:
+        - Documents
+      summary: Buat dokumen ekspor baru
+      description: >
+        Memvalidasi JSON body menggunakan Zod dan menyimpan dokumen baru ke
+        PostgreSQL. Mengembalikan 201 Created beserta header Location.
+      operationId: createDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDocumentInput"
+      responses:
+        "201":
+          description: Dokumen berhasil dibuat
+          headers:
+            Location:
+              description: URI relatif resource dokumen yang baru dibuat (/api/v1/documents/{id})
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentSingleResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "422":
+          $ref: "#/components/responses/ValidationProblem"
+        "500":
+          $ref: "#/components/responses/InternalErrorProblem"
+
+  /documents/{id}:
+    parameters:
+      - $ref: "#/components/parameters/DocumentIdParam"
+
+    get:
+      tags:
+        - Documents
+      summary: Ambil detail satu dokumen
+      description: Mengambil satu dokumen berdasarkan ID (cuid/string).
+      operationId: getDocumentById
+      responses:
+        "200":
+          description: Detail dokumen ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentSingleResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "500":
+          $ref: "#/components/responses/InternalErrorProblem"
+
+    patch:
+      tags:
+        - Documents
+      summary: Perbarui sebagian field dokumen
+      description: >
+        Memperbarui satu atau lebih field dokumen secara parsial. Body kosong
+        ditolak (422), dan ID yang tidak ditemukan (P2025) mengembalikan 404.
+      operationId: updateDocumentPartial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchDocumentInput"
+      responses:
+        "200":
+          description: Dokumen berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentSingleResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "422":
+          $ref: "#/components/responses/ValidationProblem"
+        "500":
+          $ref: "#/components/responses/InternalErrorProblem"
+
+    delete:
+      tags:
+        - Documents
+      summary: Hapus dokumen
+      description: >
+        Menghapus dokumen berdasarkan ID. Mengembalikan 204 No Content tanpa
+        body saat sukses, 404 jika tidak ditemukan (P2025), atau 409 jika
+        terjadi konflik foreign key (P2003).
+      operationId: deleteDocument
+      responses:
+        "204":
+          description: Dokumen berhasil dihapus (tanpa body)
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "409":
+          $ref: "#/components/responses/ConflictProblem"
+        "500":
+          $ref: "#/components/responses/InternalErrorProblem"
+
+  /documents/{id}/related:
+    parameters:
+      - $ref: "#/components/parameters/DocumentIdParam"
+
+    get:
+      tags:
+        - Documents
+      summary: Ambil resource berelasi milik dokumen
+      description: >
+        Mengambil dokumen lain di database dan varietas kopi yang berelasi
+        berdasarkan kesamaan asal daerah (origin) dokumen.
+      operationId: getDocumentRelated
+      responses:
+        "200":
+          description: Daftar dokumen dan varietas kopi berelasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelatedDocumentsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "500":
+          $ref: "#/components/responses/InternalErrorProblem"
+
+components:
+  parameters:
+    DocumentIdParam:
+      name: id
+      in: path
+      required: true
+      description: ID unik dokumen (CUID / string alfanumerik)
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+        pattern: "^[a-zA-Z0-9_-]+$"
+
+  schemas:
+    DocumentType:
+      type: string
+      enum:
+        - Certificate
+        - Invoice
+        - Phytosanitary
+        - ICO Certificate
+        - Bill of Lading
+
+    DocumentStatus:
+      type: string
+      enum:
+        - Pending
+        - Verified
+        - Rejected
+
+    CoffeeGrade:
+      type: string
+      enum:
+        - Grade 1
+        - Grade 2
+        - Grade 3
+
+    Document:
+      type: object
+      required:
+        - id
+        - title
+        - type
+        - status
+        - origin
+        - grade
+        - uploader
+        - notes
+        - sizeKB
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          $ref: "#/components/schemas/DocumentType"
+        status:
+          $ref: "#/components/schemas/DocumentStatus"
+        origin:
+          type: string
+        grade:
+          $ref: "#/components/schemas/CoffeeGrade"
+        uploader:
+          type: string
+        notes:
+          type:
+            - string
+            - "null"
+        sizeKB:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateDocumentInput:
+      type: object
+      required:
+        - title
+        - type
+        - origin
+        - grade
+        - uploader
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 120
+        type:
+          $ref: "#/components/schemas/DocumentType"
+        status:
+          $ref: "#/components/schemas/DocumentStatus"
+        origin:
+          type: string
+          minLength: 3
+          maxLength: 80
+        grade:
+          $ref: "#/components/schemas/CoffeeGrade"
+        uploader:
+          type: string
+          minLength: 2
+          maxLength: 60
+        notes:
+          type:
+            - string
+            - "null"
+          maxLength: 300
+        sizeKB:
+          type: integer
+          minimum: 0
+
+    PatchDocumentInput:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 120
+        type:
+          $ref: "#/components/schemas/DocumentType"
+        status:
+          $ref: "#/components/schemas/DocumentStatus"
+        origin:
+          type: string
+          minLength: 3
+          maxLength: 80
+        grade:
+          $ref: "#/components/schemas/CoffeeGrade"
+        uploader:
+          type: string
+          minLength: 2
+          maxLength: 60
+        notes:
+          type:
+            - string
+            - "null"
+          maxLength: 300
+        sizeKB:
+          type: integer
+          minimum: 0
+
+    PaginationMeta:
+      type: object
+      required:
+        - page
+        - limit
+        - total
+        - totalPages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    DocumentListResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Document"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+
+    DocumentSingleResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: "#/components/schemas/Document"
+
+    CoffeeVariety:
+      type: object
+      required:
+        - id
+        - name
+        - region
+        - altitude
+        - notes
+        - scaScore
+        - stockKg
+        - priceUSDperKg
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        region:
+          type: string
+        altitude:
+          type: string
+        notes:
+          type: string
+        scaScore:
+          type: number
+        stockKg:
+          type: integer
+        priceUSDperKg:
+          type: number
+
+    RelatedDocumentsResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: object
+          required:
+            - documentId
+            - origin
+            - relatedDocuments
+            - relatedVarieties
+          properties:
+            documentId:
+              type: string
+            origin:
+              type: string
+            relatedDocuments:
+              type: array
+              items:
+                $ref: "#/components/schemas/Document"
+            relatedVarieties:
+              type: array
+              items:
+                $ref: "#/components/schemas/CoffeeVariety"
+        meta:
+          type: object
+          required:
+            - relatedDocumentsCount
+            - relatedVarietiesCount
+          properties:
+            relatedDocumentsCount:
+              type: integer
+              minimum: 0
+            relatedVarietiesCount:
+              type: integer
+              minimum: 0
+
+    ProblemFieldError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProblemFieldError"
+
+  responses:
+    BadRequestProblem:
+      description: Permintaan tidak valid (query, ID, atau JSON rusak)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+    NotFoundProblem:
+      description: Dokumen tidak ditemukan
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+    ConflictProblem:
+      description: Konflik integritas relasi saat menghapus data
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+    ValidationProblem:
+      description: Validasi isi body gagal (Zod)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+    InternalErrorProblem:
+      description: Kesalahan internal server
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
