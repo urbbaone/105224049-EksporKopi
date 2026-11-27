@@ -7,7 +7,6 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 // Deklarasi global agar TypeScript mengenali variabel ini
 declare global {
-  // eslint-disable-next-line no-var
   var prisma: PrismaClient | undefined;
 }
 
