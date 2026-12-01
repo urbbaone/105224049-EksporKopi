@@ -1,6 +1,6 @@
 # ☕ Nusantara Coffee Export — Secure Document Platform
 
-> **Praktikum Pengembangan Aplikasi Web (PAW) · Kelompok 7**
+> **Praktikum Pengembangan Aplikasi Web (PAW)**
 > Milestone 1 — Front-End UI
 
 ---
@@ -137,9 +137,4 @@ Lihat folder [`/docs/`](./docs/) untuk:
 - Laporan Lighthouse Accessibility
 - Bukti form validasi error message
 
----
 
-## 👥 Kelompok 7
-
-Praktikum Pengembangan Aplikasi Web  
-Tahun Akademik 2026/2027

@@ -1,26 +1,140 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Nusantara design tokens: "editorial origin".
+ * Components use these utilities (bg-paper, text-ink, font-serif, ...)
+ * and never raw hex values.
+ */
+/* static: emit every token, since artwork reads them through var() */
+@theme static {
+  --color-paper: #f6f1e8;
+  --color-paper-deep: #ece4d6;
+  --color-card: #fffdf9;
+  --color-ink: #231a14;
+  --color-ink-soft: #5c4a3e;
+  --color-ink-muted: #735f50;
+  --color-line: #ddd2c2;
+  /* Control edges: 3:1 on card and paper. */
+  --color-line-strong: #8f7c6b;
+  --color-roast: #5a3a28;
+  --color-roast-deep: #2e1d14;
+  --color-cherry: #a23b2a;
+  --color-cherry-deep: #842e20;
+  --color-leaf: #4f6b4a;
+  --color-leaf-soft: #e3eadf;
+  --color-honey: #b7862f;
+  --color-honey-soft: #f4ead2;
+  --color-clay-soft: #f3dfd9;
+
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 0.875rem;
+
+  /* Motion: strong ease-out for UI, drawer curve for panels. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif text-ink;
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-cherry;
+  }
+  /* Dark and red sections: the cherry ring would vanish, so use paper. */
+  .on-dark :focus-visible,
+  .on-dark:has(a:focus-visible) a:focus-visible {
+    @apply outline-paper;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page itself never cross-fades; only named elements (cards) animate. */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Origins filter: cards fade in/out and glide to their new place. */
+::view-transition-old(.card-exit) {
+  animation: 150ms var(--ease-out) both vt-fade-out;
+}
+::view-transition-new(.card-enter) {
+  animation: 150ms var(--ease-out) 50ms both vt-fade-in;
+}
+::view-transition-group(.card-move) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+/* Card photo grows into the origin page photo (and back). */
+::view-transition-group(.photo-morph) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-drawer);
+}
+::view-transition-old(.photo-morph),
+::view-transition-new(.photo-morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Other cards on screen have no partner on the next page: drop them at once
+   instead of ghosting over it. */
+::view-transition-old(.photo-morph):only-child,
+::view-transition-new(.photo-morph):only-child {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(.photo-morph):only-child {
+  opacity: 1;
+}
+
+/* Home hero copy rises in once per visit, 40ms apart (set --i per line).
+   The photos are not animated, so they still paint first. */
+.hero-rise {
+  animation: hero-rise 400ms var(--ease-out) calc(var(--i, 0) * 40ms) both;
+}
+@keyframes hero-rise {
+  from { opacity: 0; translate: 0 8px; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+
+/* Reduced motion keeps fades but drops movement and scaling
+   (components use motion-reduce: variants for their own transforms). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+  .hero-rise {
+    animation-name: vt-fade-in;
+  }
 }

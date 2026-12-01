@@ -17,23 +17,23 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 
   const variants = {
     primary:
-      "bg-amber-500 text-[#2c1810] hover:bg-amber-400 shadow-md shadow-amber-500/20 hover:shadow-amber-400/30",
+      "bg-cherry text-paper hover:bg-cherry-deep",
     secondary:
-      "border-2 border-[#2c1810]/20 text-[#2c1810] hover:bg-[#2c1810]/5",
+      "border border-line-strong text-ink hover:border-ink",
     danger:
-      "bg-red-600 text-white hover:bg-red-500 shadow-md shadow-red-500/20",
+      "bg-cherry-deep text-paper hover:bg-ink",
     ghost:
-      "text-[#6b4c3b] hover:bg-amber-100/60",
+      "text-ink-soft hover:bg-paper-deep hover:text-ink",
   };
 
   const sizes = {
-    sm: "text-xs px-4 py-2",
-    md: "text-sm px-6 py-2.5",
-    lg: "text-base px-8 py-3.5",
+    sm: "text-xs min-h-9 px-4 py-1.5",
+    md: "text-sm min-h-11 px-5 py-2.5",
+    lg: "text-base min-h-12 px-7 py-3",
   };
 
   return (

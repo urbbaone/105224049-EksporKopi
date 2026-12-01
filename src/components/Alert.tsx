@@ -12,32 +12,32 @@ interface AlertProps {
 
 const alertConfig: Record<AlertType, { bg: string; border: string; icon: string; titleColor: string; msgColor: string }> = {
   success: {
-    bg: "bg-green-50",
-    border: "border-green-200",
+    bg: "bg-leaf-soft",
+    border: "border-leaf/30",
     icon: "✅",
-    titleColor: "text-green-800",
-    msgColor: "text-green-700",
+    titleColor: "text-leaf",
+    msgColor: "text-ink-soft",
   },
   error: {
-    bg: "bg-red-50",
-    border: "border-red-200",
+    bg: "bg-clay-soft",
+    border: "border-cherry/30",
     icon: "❌",
-    titleColor: "text-red-800",
-    msgColor: "text-red-700",
+    titleColor: "text-cherry-deep",
+    msgColor: "text-ink-soft",
   },
   warning: {
-    bg: "bg-amber-50",
-    border: "border-amber-200",
+    bg: "bg-honey-soft",
+    border: "border-honey/40",
     icon: "⚠️",
-    titleColor: "text-amber-800",
-    msgColor: "text-amber-700",
+    titleColor: "text-roast",
+    msgColor: "text-ink-soft",
   },
   info: {
-    bg: "bg-blue-50",
-    border: "border-blue-200",
+    bg: "bg-paper-deep",
+    border: "border-line-strong",
     icon: "ℹ️",
-    titleColor: "text-blue-800",
-    msgColor: "text-blue-700",
+    titleColor: "text-ink",
+    msgColor: "text-ink-soft",
   },
 };
 

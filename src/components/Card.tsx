@@ -22,8 +22,8 @@ export default function Card({
   return (
     <div
       className={`
-        rounded-2xl border border-[#e8ddd0] bg-white shadow-sm
-        ${hover ? "transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-900/5 cursor-pointer" : ""}
+        rounded-[var(--radius-card)] border border-line bg-card
+        ${hover ? "transition-all hover:-translate-y-0.5 hover:border-line-strong cursor-pointer" : ""}
         ${paddings[padding]}
         ${className}
       `}
@@ -39,21 +39,23 @@ interface StatCardProps {
   value: string;
   change: string;
   positive: boolean;
-  icon: string;
+  icon: React.ReactNode;
 }
 
 export function StatCard({ label, value, change, positive, icon }: StatCardProps) {
   return (
     <Card>
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-[#9a7e6d] font-medium">{label}</p>
-          <p className="mt-1 text-3xl font-extrabold text-[#2c1810]">{value}</p>
-          <p className={`mt-1 text-xs font-medium ${positive ? "text-green-600" : "text-amber-600"}`}>
+          <p className="text-xs font-medium text-ink-muted">{label}</p>
+          <p className="mt-2 font-serif text-3xl font-medium text-ink tabular">{value}</p>
+          <p className={`mt-1.5 text-xs font-medium ${positive ? "text-leaf" : "text-honey"}`}>
             {change}
           </p>
         </div>
-        <span className="text-3xl" aria-hidden="true">{icon}</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper-deep text-ink-soft" aria-hidden="true">
+          {icon}
+        </span>
       </div>
     </Card>
   );

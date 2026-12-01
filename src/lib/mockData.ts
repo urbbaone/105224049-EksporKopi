@@ -41,7 +41,7 @@ export const mockDocuments: CoffeeDocument[] = [
     grade: "Grade 1",
     uploadedAt: "2026-10-01",
     sizeKB: 248,
-    uploader: "Kelompok 7",
+    uploader: "Export Operations",
   },
   {
     id: "DOC-002",
@@ -52,7 +52,7 @@ export const mockDocuments: CoffeeDocument[] = [
     grade: "Grade 1",
     uploadedAt: "2026-10-03",
     sizeKB: 512,
-    uploader: "Kelompok 7",
+    uploader: "Export Operations",
   },
   {
     id: "DOC-003",
@@ -63,7 +63,7 @@ export const mockDocuments: CoffeeDocument[] = [
     grade: "Grade 2",
     uploadedAt: "2026-10-07",
     sizeKB: 180,
-    uploader: "Kelompok 7",
+    uploader: "Export Operations",
   },
   {
     id: "DOC-004",
@@ -74,7 +74,7 @@ export const mockDocuments: CoffeeDocument[] = [
     grade: "Grade 1",
     uploadedAt: "2026-10-08",
     sizeKB: 95,
-    uploader: "Kelompok 7",
+    uploader: "Export Operations",
   },
   {
     id: "DOC-005",
@@ -85,7 +85,7 @@ export const mockDocuments: CoffeeDocument[] = [
     grade: "Grade 2",
     uploadedAt: "2026-10-09",
     sizeKB: 320,
-    uploader: "Kelompok 7",
+    uploader: "Export Operations",
   },
   {
     id: "DOC-006",
@@ -96,7 +96,7 @@ export const mockDocuments: CoffeeDocument[] = [
     grade: "Grade 1",
     uploadedAt: "2026-10-10",
     sizeKB: 410,
-    uploader: "Kelompok 7",
+    uploader: "Export Operations",
   },
 ];
 

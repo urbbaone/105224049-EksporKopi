@@ -161,7 +161,7 @@ export default function FormUnggah() {
           <input
             id="pengunggah"
             type="text"
-            placeholder="Contoh: Kelompok 7"
+            placeholder="Contoh: Staf Ekspor"
             aria-invalid={!!errors.pengunggah}
             {...register("pengunggah")}
             className={`w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 ${

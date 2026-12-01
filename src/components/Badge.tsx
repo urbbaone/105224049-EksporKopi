@@ -8,21 +8,21 @@ interface BadgeProps {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  verified: "bg-green-100 text-green-800 border border-green-200",
-  pending: "bg-amber-100 text-amber-800 border border-amber-200",
-  rejected: "bg-red-100 text-red-800 border border-red-200",
-  grade1: "bg-[#2c1810] text-amber-200",
-  grade2: "bg-[#4a2c20] text-amber-300",
-  default: "bg-gray-100 text-gray-700 border border-gray-200",
+  verified: "bg-leaf-soft text-leaf",
+  pending: "bg-honey-soft text-roast",
+  rejected: "bg-clay-soft text-cherry-deep",
+  grade1: "bg-roast-deep text-paper",
+  grade2: "bg-roast text-paper",
+  default: "bg-paper-deep text-ink-soft",
 };
 
 const dotStyles: Record<BadgeVariant, string> = {
-  verified: "bg-green-500",
-  pending: "bg-amber-500",
-  rejected: "bg-red-500",
-  grade1: "bg-amber-400",
-  grade2: "bg-amber-600",
-  default: "bg-gray-400",
+  verified: "bg-leaf",
+  pending: "bg-honey",
+  rejected: "bg-cherry",
+  grade1: "bg-paper",
+  grade2: "bg-paper/80",
+  default: "bg-ink-muted",
 };
 
 export default function Badge({ label, variant = "default" }: BadgeProps) {
