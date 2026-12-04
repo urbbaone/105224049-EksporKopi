@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -27,7 +28,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function HalamanDetailItem({
+async function DetailItemKonten({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -82,6 +83,24 @@ export default async function HalamanDetailItem({
         </Link>
       </div>
     </main>
+  );
+}
+
+export default function HalamanDetailItem({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main id="konten" className="rounded-2xl border border-[#e8ddd0] bg-white p-6 sm:p-8 shadow-sm">
+          <p className="text-sm text-[#7a5e4d]">Memuat detail varietas kopi...</p>
+        </main>
+      }
+    >
+      <DetailItemKonten params={params} />
+    </Suspense>
   );
 }
 

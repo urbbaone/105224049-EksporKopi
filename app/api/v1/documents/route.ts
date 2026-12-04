@@ -2,6 +2,7 @@
 // Route Handler API v1 untuk koleksi Document: GET (list + filter + pagination) & POST (create)
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import db from "@/src/lib/db";
 import type { Prisma } from "@/src/generated/prisma/client";
 import {
@@ -128,6 +129,8 @@ export async function POST(request: NextRequest) {
         sizeKB: sizeKB ?? 0,
       },
     });
+
+    revalidateTag("document", "max");
 
     return NextResponse.json(
       { data: document },

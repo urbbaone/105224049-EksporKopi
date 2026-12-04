@@ -19,6 +19,8 @@ security: []
 tags:
   - name: Documents
     description: Operasi koleksi, detail, pembaruan parsial, penghapusan, dan relasi dokumen ekspor kopi
+  - name: Cuaca
+    description: Konsumsi layanan cuaca eksternal untuk data suhu dan waktu terkini
 
 paths:
   /documents:
@@ -251,6 +253,45 @@ paths:
           $ref: "#/components/responses/NotFoundProblem"
         "500":
           $ref: "#/components/responses/InternalErrorProblem"
+
+  /cuaca:
+    get:
+      tags:
+        - Cuaca
+      summary: Ambil data cuaca terkini
+      description: >
+        Mengambil data suhu dan waktu terkini dari layanan cuaca eksternal
+        dengan timeout 3 detik dan respons tanpa cache (Cache-Control: no-store).
+      operationId: ambilCuaca
+      responses:
+        "200":
+          description: Data cuaca terkini berhasil diambil
+          headers:
+            Cache-Control:
+              description: Kebijakan cache respons
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - suhuC
+                  - waktu
+                properties:
+                  suhuC:
+                    type: number
+                    example: 31.2
+                  waktu:
+                    type: string
+                    example: "2026-10-16T15:30"
+        "503":
+          description: Layanan cuaca eksternal belum dapat dihubungi
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
 
 components:
   parameters:

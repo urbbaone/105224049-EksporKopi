@@ -1,6 +1,7 @@
 "use client";
 
-// error boundary wajib Client Component
+import { useEffect } from "react";
+
 export default function GalatKatalog({
   error,
   retry,
@@ -8,16 +9,19 @@ export default function GalatKatalog({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  useEffect(() => {
+    console.error("galat katalog", error.digest);
+  }, [error]);
+
   return (
-    <div
+    <main
       role="alert"
-      className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-6 text-red-950 shadow-sm"
+      className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-6 text-red-950 shadow-sm"
     >
-      <p className="font-semibold text-lg">Data katalog gagal dimuat.</p>
-      <p className="text-sm text-red-800">Pesan: {error.message}</p>
-      {error.digest && (
-        <p className="text-xs text-red-600 font-mono">Kode: {error.digest}</p>
-      )}
+      <h1 className="text-lg font-bold">Katalog gagal dimuat</h1>
+      <p className="text-sm text-red-800">
+        Periksa koneksi Anda, lalu coba lagi.
+      </p>
       <button
         type="button"
         onClick={() => retry()}
@@ -25,7 +29,6 @@ export default function GalatKatalog({
       >
         Coba lagi
       </button>
-    </div>
+    </main>
   );
 }
-

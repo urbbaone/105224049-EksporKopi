@@ -2,6 +2,7 @@
 // Route Handler API v1 untuk detail Document: GET, PATCH (parsial), DELETE (tanpa PUT)
 
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import db from "@/src/lib/db";
 import { Prisma } from "@/src/generated/prisma/client";
 import { patchDocumentV1Schema } from "@/src/lib/api/document-schema";
@@ -109,6 +110,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       data,
     });
 
+    revalidateTag("document", "max");
+
     return NextResponse.json({ data: updated }, { status: 200 });
   } catch (error) {
     const code = getPrismaErrorCode(error);
@@ -143,6 +146,8 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     await db.document.delete({
       where: { id: idResult.id },
     });
+
+    revalidateTag("document", "max");
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {
