@@ -44,3 +44,26 @@
 - Alasan kemungkinan dan dampak berdasarkan kondisi aktual produk (mock data di JS bundle, no auth, HTTP dev mode, shared GitHub repo)
 - Rencana kontrol dipetakan ke milestone yang sesuai (M2 untuk backend/auth, M3 untuk kriptografi)
 
+---
+
+## Tugas 3 (Tag v0.3) — Integrasi Kriptografi Kunci Publik dan Manajemen Kunci (2026-12-09)
+
+### Alat & Tujuan
+- **Alat**: Google Antigravity (asisten pengkodean AI).
+- **Tujuan**: Mengintegrasikan mekanisme kunci publik (tanda tangan digital Ed25519) ke alur utama verifikasi dokumen ekspor (Bagian A) serta membangun fitur manajemen kunci (pembangkitan, penyimpanan terbungkus, rotasi, pencabutan) dan enkripsi hibrida paket ekspor rahasia X25519 + HKDF-SHA256 + AES-256-GCM (Bagian B).
+
+### Ringkasan Perintah
+- Merancang dan mengimplementasikan integrasi Ed25519 pada alur verifikasi dokumen (`PATCH /api/v1/documents/[id]` & `GET /api/v1/documents/[id]/verify`), modul manajemen kunci `CryptoKey` dengan *key-wrapping* AES-256-GCM, enkripsi hibrida X25519+HKDF+AES-GCM, dokumen `KEPUTUSAN.md`, dokumentasi alur data & tabel peran kunci, serta unit/integration tests pada Vitest.
+
+### Bagian yang Dipakai atau Diubah
+- **Skema DB**: `prisma/schema.prisma` (menambahkan model `CryptoKey` dan field tanda tangan pada `Document`).
+- **Modul Kriptografi**: `src/lib/crypto/key-manager.ts`, `src/lib/crypto/signature.ts`, `src/lib/crypto/hybrid.ts`.
+- **API Routes**: `app/api/v1/documents/[id]/route.ts`, `app/api/v1/documents/[id]/verify/route.ts`, `app/api/v1/keys/route.ts`, `app/api/v1/keys/[keyId]/rotate/route.ts`, `app/api/v1/keys/[keyId]/revoke/route.ts`, `app/api/v1/packages/seal/route.ts`, `app/api/v1/packages/unseal/route.ts`, dan `src/lib/api/crypto-schema.ts`.
+- **Dokumentasi**: `KEPUTUSAN.md`, `docs/kriptografi/tugas-3.md`, `AI_LOG.md`.
+- **Pengujian**: `tests/crypto/signature-flow.test.ts` (7 skenario) dan `tests/crypto/key-management-hybrid.test.ts` (6 skenario).
+
+### Cara Memeriksa
+- Menjalankan seluruh suite pengujian (`npm run test:run`) dan memastikan seluruh skenario positif maupun negatif pada Bagian A dan Bagian B lulus.
+- Menjalankan `npm run lint` dan `npx next typegen` / `tsc --noEmit` untuk memverifikasi keamanan tipe TypeScript.
+- Menjalankan pemindai rahasia (`security/check-secrets.ps1`) untuk memastikan tidak ada kunci privat, token, atau secret plaintext di repository.
+

@@ -51,6 +51,7 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  CryptoKey: 'CryptoKey',
   User: 'User',
   Document: 'Document'
 } as const
@@ -69,6 +70,27 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const CryptoKeyScalarFieldEnum = {
+  id: 'id',
+  keyId: 'keyId',
+  purpose: 'purpose',
+  algorithm: 'algorithm',
+  version: 'version',
+  status: 'status',
+  publicKeyPem: 'publicKeyPem',
+  wrappedPrivateKey: 'wrappedPrivateKey',
+  ownerId: 'ownerId',
+  rotatedAt: 'rotatedAt',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CryptoKeyScalarFieldEnum = (typeof CryptoKeyScalarFieldEnum)[keyof typeof CryptoKeyScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {
@@ -94,6 +116,12 @@ export const DocumentScalarFieldEnum = {
   uploader: 'uploader',
   notes: 'notes',
   sizeKB: 'sizeKB',
+  signature: 'signature',
+  signatureAlgorithm: 'signatureAlgorithm',
+  signatureKeyId: 'signatureKeyId',
+  payloadHash: 'payloadHash',
+  verifiedBy: 'verifiedBy',
+  verifiedAt: 'verifiedAt',
   ownerId: 'ownerId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

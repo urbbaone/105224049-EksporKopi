@@ -44,6 +44,12 @@ export type DocumentMinAggregateOutputType = {
   uploader: string | null
   notes: string | null
   sizeKB: number | null
+  signature: string | null
+  signatureAlgorithm: string | null
+  signatureKeyId: string | null
+  payloadHash: string | null
+  verifiedBy: string | null
+  verifiedAt: Date | null
   ownerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,6 +65,12 @@ export type DocumentMaxAggregateOutputType = {
   uploader: string | null
   notes: string | null
   sizeKB: number | null
+  signature: string | null
+  signatureAlgorithm: string | null
+  signatureKeyId: string | null
+  payloadHash: string | null
+  verifiedBy: string | null
+  verifiedAt: Date | null
   ownerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -74,6 +86,12 @@ export type DocumentCountAggregateOutputType = {
   uploader: number
   notes: number
   sizeKB: number
+  signature: number
+  signatureAlgorithm: number
+  signatureKeyId: number
+  payloadHash: number
+  verifiedBy: number
+  verifiedAt: number
   ownerId: number
   createdAt: number
   updatedAt: number
@@ -99,6 +117,12 @@ export type DocumentMinAggregateInputType = {
   uploader?: true
   notes?: true
   sizeKB?: true
+  signature?: true
+  signatureAlgorithm?: true
+  signatureKeyId?: true
+  payloadHash?: true
+  verifiedBy?: true
+  verifiedAt?: true
   ownerId?: true
   createdAt?: true
   updatedAt?: true
@@ -114,6 +138,12 @@ export type DocumentMaxAggregateInputType = {
   uploader?: true
   notes?: true
   sizeKB?: true
+  signature?: true
+  signatureAlgorithm?: true
+  signatureKeyId?: true
+  payloadHash?: true
+  verifiedBy?: true
+  verifiedAt?: true
   ownerId?: true
   createdAt?: true
   updatedAt?: true
@@ -129,6 +159,12 @@ export type DocumentCountAggregateInputType = {
   uploader?: true
   notes?: true
   sizeKB?: true
+  signature?: true
+  signatureAlgorithm?: true
+  signatureKeyId?: true
+  payloadHash?: true
+  verifiedBy?: true
+  verifiedAt?: true
   ownerId?: true
   createdAt?: true
   updatedAt?: true
@@ -231,6 +267,12 @@ export type DocumentGroupByOutputType = {
   uploader: string
   notes: string | null
   sizeKB: number
+  signature: string | null
+  signatureAlgorithm: string | null
+  signatureKeyId: string | null
+  payloadHash: string | null
+  verifiedBy: string | null
+  verifiedAt: Date | null
   ownerId: string | null
   createdAt: Date
   updatedAt: Date
@@ -269,6 +311,12 @@ export type DocumentWhereInput = {
   uploader?: Prisma.StringFilter<"Document"> | string
   notes?: Prisma.StringNullableFilter<"Document"> | string | null
   sizeKB?: Prisma.IntFilter<"Document"> | number
+  signature?: Prisma.StringNullableFilter<"Document"> | string | null
+  signatureAlgorithm?: Prisma.StringNullableFilter<"Document"> | string | null
+  signatureKeyId?: Prisma.StringNullableFilter<"Document"> | string | null
+  payloadHash?: Prisma.StringNullableFilter<"Document"> | string | null
+  verifiedBy?: Prisma.StringNullableFilter<"Document"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
@@ -285,6 +333,12 @@ export type DocumentOrderByWithRelationInput = {
   uploader?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   sizeKB?: Prisma.SortOrder
+  signature?: Prisma.SortOrderInput | Prisma.SortOrder
+  signatureAlgorithm?: Prisma.SortOrderInput | Prisma.SortOrder
+  signatureKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  payloadHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -304,6 +358,12 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   uploader?: Prisma.StringFilter<"Document"> | string
   notes?: Prisma.StringNullableFilter<"Document"> | string | null
   sizeKB?: Prisma.IntFilter<"Document"> | number
+  signature?: Prisma.StringNullableFilter<"Document"> | string | null
+  signatureAlgorithm?: Prisma.StringNullableFilter<"Document"> | string | null
+  signatureKeyId?: Prisma.StringNullableFilter<"Document"> | string | null
+  payloadHash?: Prisma.StringNullableFilter<"Document"> | string | null
+  verifiedBy?: Prisma.StringNullableFilter<"Document"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
@@ -320,6 +380,12 @@ export type DocumentOrderByWithAggregationInput = {
   uploader?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   sizeKB?: Prisma.SortOrder
+  signature?: Prisma.SortOrderInput | Prisma.SortOrder
+  signatureAlgorithm?: Prisma.SortOrderInput | Prisma.SortOrder
+  signatureKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  payloadHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -343,6 +409,12 @@ export type DocumentScalarWhereWithAggregatesInput = {
   uploader?: Prisma.StringWithAggregatesFilter<"Document"> | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
   sizeKB?: Prisma.IntWithAggregatesFilter<"Document"> | number
+  signature?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  signatureAlgorithm?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  signatureKeyId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  payloadHash?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  verifiedBy?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
@@ -358,6 +430,12 @@ export type DocumentCreateInput = {
   uploader: string
   notes?: string | null
   sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner?: Prisma.UserCreateNestedOneWithoutDocumentsInput
@@ -373,6 +451,12 @@ export type DocumentUncheckedCreateInput = {
   uploader: string
   notes?: string | null
   sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
   ownerId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -388,6 +472,12 @@ export type DocumentUpdateInput = {
   uploader?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneWithoutDocumentsNestedInput
@@ -403,6 +493,12 @@ export type DocumentUncheckedUpdateInput = {
   uploader?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +514,12 @@ export type DocumentCreateManyInput = {
   uploader: string
   notes?: string | null
   sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
   ownerId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -433,6 +535,12 @@ export type DocumentUpdateManyMutationInput = {
   uploader?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -447,6 +555,12 @@ export type DocumentUncheckedUpdateManyInput = {
   uploader?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -472,6 +586,12 @@ export type DocumentCountOrderByAggregateInput = {
   uploader?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   sizeKB?: Prisma.SortOrder
+  signature?: Prisma.SortOrder
+  signatureAlgorithm?: Prisma.SortOrder
+  signatureKeyId?: Prisma.SortOrder
+  payloadHash?: Prisma.SortOrder
+  verifiedBy?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -491,6 +611,12 @@ export type DocumentMaxOrderByAggregateInput = {
   uploader?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   sizeKB?: Prisma.SortOrder
+  signature?: Prisma.SortOrder
+  signatureAlgorithm?: Prisma.SortOrder
+  signatureKeyId?: Prisma.SortOrder
+  payloadHash?: Prisma.SortOrder
+  verifiedBy?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -506,6 +632,12 @@ export type DocumentMinOrderByAggregateInput = {
   uploader?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   sizeKB?: Prisma.SortOrder
+  signature?: Prisma.SortOrder
+  signatureAlgorithm?: Prisma.SortOrder
+  signatureKeyId?: Prisma.SortOrder
+  payloadHash?: Prisma.SortOrder
+  verifiedBy?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -557,18 +689,6 @@ export type DocumentUncheckedUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type DocumentCreateWithoutOwnerInput = {
   id?: string
   title: string
@@ -579,6 +699,12 @@ export type DocumentCreateWithoutOwnerInput = {
   uploader: string
   notes?: string | null
   sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -593,6 +719,12 @@ export type DocumentUncheckedCreateWithoutOwnerInput = {
   uploader: string
   notes?: string | null
   sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -636,6 +768,12 @@ export type DocumentScalarWhereInput = {
   uploader?: Prisma.StringFilter<"Document"> | string
   notes?: Prisma.StringNullableFilter<"Document"> | string | null
   sizeKB?: Prisma.IntFilter<"Document"> | number
+  signature?: Prisma.StringNullableFilter<"Document"> | string | null
+  signatureAlgorithm?: Prisma.StringNullableFilter<"Document"> | string | null
+  signatureKeyId?: Prisma.StringNullableFilter<"Document"> | string | null
+  payloadHash?: Prisma.StringNullableFilter<"Document"> | string | null
+  verifiedBy?: Prisma.StringNullableFilter<"Document"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
@@ -651,6 +789,12 @@ export type DocumentCreateManyOwnerInput = {
   uploader: string
   notes?: string | null
   sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -665,6 +809,12 @@ export type DocumentUpdateWithoutOwnerInput = {
   uploader?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -679,6 +829,12 @@ export type DocumentUncheckedUpdateWithoutOwnerInput = {
   uploader?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -693,6 +849,12 @@ export type DocumentUncheckedUpdateManyWithoutOwnerInput = {
   uploader?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -709,6 +871,12 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   uploader?: boolean
   notes?: boolean
   sizeKB?: boolean
+  signature?: boolean
+  signatureAlgorithm?: boolean
+  signatureKeyId?: boolean
+  payloadHash?: boolean
+  verifiedBy?: boolean
+  verifiedAt?: boolean
   ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -725,6 +893,12 @@ export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   uploader?: boolean
   notes?: boolean
   sizeKB?: boolean
+  signature?: boolean
+  signatureAlgorithm?: boolean
+  signatureKeyId?: boolean
+  payloadHash?: boolean
+  verifiedBy?: boolean
+  verifiedAt?: boolean
   ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -741,6 +915,12 @@ export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   uploader?: boolean
   notes?: boolean
   sizeKB?: boolean
+  signature?: boolean
+  signatureAlgorithm?: boolean
+  signatureKeyId?: boolean
+  payloadHash?: boolean
+  verifiedBy?: boolean
+  verifiedAt?: boolean
   ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -757,12 +937,18 @@ export type DocumentSelectScalar = {
   uploader?: boolean
   notes?: boolean
   sizeKB?: boolean
+  signature?: boolean
+  signatureAlgorithm?: boolean
+  signatureKeyId?: boolean
+  payloadHash?: boolean
+  verifiedBy?: boolean
+  verifiedAt?: boolean
   ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "status" | "origin" | "grade" | "uploader" | "notes" | "sizeKB" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["document"]>
+export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "status" | "origin" | "grade" | "uploader" | "notes" | "sizeKB" | "signature" | "signatureAlgorithm" | "signatureKeyId" | "payloadHash" | "verifiedBy" | "verifiedAt" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["document"]>
 export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Document$ownerArgs<ExtArgs>
 }
@@ -788,6 +974,12 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     uploader: string
     notes: string | null
     sizeKB: number
+    signature: string | null
+    signatureAlgorithm: string | null
+    signatureKeyId: string | null
+    payloadHash: string | null
+    verifiedBy: string | null
+    verifiedAt: Date | null
     ownerId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1224,6 +1416,12 @@ export interface DocumentFieldRefs {
   readonly uploader: Prisma.FieldRef<"Document", 'String'>
   readonly notes: Prisma.FieldRef<"Document", 'String'>
   readonly sizeKB: Prisma.FieldRef<"Document", 'Int'>
+  readonly signature: Prisma.FieldRef<"Document", 'String'>
+  readonly signatureAlgorithm: Prisma.FieldRef<"Document", 'String'>
+  readonly signatureKeyId: Prisma.FieldRef<"Document", 'String'>
+  readonly payloadHash: Prisma.FieldRef<"Document", 'String'>
+  readonly verifiedBy: Prisma.FieldRef<"Document", 'String'>
+  readonly verifiedAt: Prisma.FieldRef<"Document", 'DateTime'>
   readonly ownerId: Prisma.FieldRef<"Document", 'String'>
   readonly createdAt: Prisma.FieldRef<"Document", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Document", 'DateTime'>

@@ -20,19 +20,60 @@ enum Role {
   ADMIN
 }
 
+enum KeyPurpose {
+  SIGNING
+  KEY_EXCHANGE
+}
+
+enum KeyStatus {
+  ACTIVE
+  ROTATED
+  REVOKED
+}
+
+// ─────────────────────────────────────────────────────────
+// Model manajemen kunci kriptografi (Bagian B — Key Lifecycle)
+// Private key selalu disimpan terbungkus AES-256-GCM (wrappedPrivateKey),
+// tidak pernah disimpan dalam bentuk plaintext atau dikembalikan ke klien.
+// ─────────────────────────────────────────────────────────
+model CryptoKey {
+  id                String     @id @default(cuid())
+  keyId             String     @unique
+  purpose           KeyPurpose
+  algorithm         String     // "Ed25519" | "X25519"
+  version           Int        @default(1)
+  status            KeyStatus  @default(ACTIVE)
+  publicKeyPem      String
+  wrappedPrivateKey String     // AES-256-GCM wrapped PKCS8 PEM
+  ownerId           String?
+  owner             User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  rotatedAt         DateTime?
+  revokedAt         DateTime?
+  revocationReason  String?
+  expiresAt         DateTime?
+
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([purpose, status])
+  @@index([ownerId])
+  @@map("crypto_keys")
+}
+
 // ─────────────────────────────────────────────────────────
 // Model pengguna untuk autentikasi & kontrol kepemilikan
 // ─────────────────────────────────────────────────────────
 model User {
-  id           String     @id @default(cuid())
+  id           String      @id @default(cuid())
   name         String
-  email        String     @unique
+  email        String      @unique
   passwordHash String
-  role         Role       @default(EXPORTER)
+  role         Role        @default(EXPORTER)
   documents    Document[]
+  cryptoKeys   CryptoKey[]
 
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
   @@map("users")
 }
@@ -41,22 +82,31 @@ model User {
 // Model utama: Dokumen ekspor kopi
 // ─────────────────────────────────────────────────────────
 model Document {
-  id        String   @id @default(cuid())  // ID unik otomatis
-  title     String                          // Judul dokumen
-  type      String                          // Jenis: Certificate, Invoice, dll.
-  status    String   @default("Pending")   // Status: Pending | Verified | Rejected
-  origin    String                          // Asal daerah kopi
-  grade     String                          // Grade kopi: Grade 1/2/3
-  uploader  String                          // Nama pengunggah
-  notes     String?                         // Catatan tambahan (opsional)
-  sizeKB    Int      @default(0)            // Ukuran file (placeholder)
+  id                 String    @id @default(cuid())  // ID unik otomatis
+  title              String                          // Judul dokumen
+  type               String                          // Jenis: Certificate, Invoice, dll.
+  status             String    @default("Pending")   // Status: Pending | Verified | Rejected
+  origin             String                          // Asal daerah kopi
+  grade              String                          // Grade kopi: Grade 1/2/3
+  uploader           String                          // Nama pengunggah
+  notes              String?                         // Catatan tambahan (opsional)
+  sizeKB             Int       @default(0)            // Ukuran file (placeholder)
 
-  ownerId   String?                         // Relasi pemilik dokumen (IDOR check)
-  owner     User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  // Integrasi Tanda Tangan Digital Ed25519 (Bagian A)
+  signature          String?                         // Base64 Ed25519 signature
+  signatureAlgorithm String?                         // "Ed25519"
+  signatureKeyId     String?                         // Referensi keyId penandatangan
+  payloadHash        String?                         // SHA-256 hex dari canonical payload
+  verifiedBy         String?                         // ID verifikator (VERIFIER/ADMIN)
+  verifiedAt         DateTime?                       // Waktu penandatanganan
 
-  createdAt DateTime @default(now())       // Waktu upload
-  updatedAt DateTime @updatedAt            // Waktu update terakhir
+  ownerId            String?                         // Relasi pemilik dokumen (IDOR check)
+  owner              User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  createdAt          DateTime  @default(now())       // Waktu upload
+  updatedAt          DateTime  @updatedAt            // Waktu update terakhir
 
   @@index([ownerId])
+  @@index([signatureKeyId])
   @@map("documents")                        // Nama tabel di database
 }

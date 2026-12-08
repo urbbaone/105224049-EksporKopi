@@ -18,6 +18,11 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
+ * Model CryptoKey
+ * 
+ */
+export type CryptoKey = Prisma.CryptoKeyModel
+/**
  * Model User
  * 
  */

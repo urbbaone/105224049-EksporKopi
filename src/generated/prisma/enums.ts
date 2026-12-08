@@ -16,3 +16,20 @@ export const Role = {
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
+
+
+export const KeyPurpose = {
+  SIGNING: 'SIGNING',
+  KEY_EXCHANGE: 'KEY_EXCHANGE'
+} as const
+
+export type KeyPurpose = (typeof KeyPurpose)[keyof typeof KeyPurpose]
+
+
+export const KeyStatus = {
+  ACTIVE: 'ACTIVE',
+  ROTATED: 'ROTATED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type KeyStatus = (typeof KeyStatus)[keyof typeof KeyStatus]

@@ -397,6 +397,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
+  CryptoKey: 'CryptoKey',
   User: 'User',
   Document: 'Document'
 } as const
@@ -414,10 +415,84 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "document"
+    modelProps: "cryptoKey" | "user" | "document"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
+    CryptoKey: {
+      payload: Prisma.$CryptoKeyPayload<ExtArgs>
+      fields: Prisma.CryptoKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CryptoKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CryptoKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.CryptoKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CryptoKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        findMany: {
+          args: Prisma.CryptoKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>[]
+        }
+        create: {
+          args: Prisma.CryptoKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        createMany: {
+          args: Prisma.CryptoKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CryptoKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.CryptoKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        update: {
+          args: Prisma.CryptoKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.CryptoKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CryptoKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CryptoKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.CryptoKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.CryptoKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCryptoKey>
+        }
+        groupBy: {
+          args: Prisma.CryptoKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CryptoKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CryptoKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CryptoKeyCountAggregateOutputType> | number
+        }
+      }
+    }
     User: {
       payload: Prisma.$UserPayload<ExtArgs>
       fields: Prisma.UserFieldRefs
@@ -605,6 +680,27 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const CryptoKeyScalarFieldEnum = {
+  id: 'id',
+  keyId: 'keyId',
+  purpose: 'purpose',
+  algorithm: 'algorithm',
+  version: 'version',
+  status: 'status',
+  publicKeyPem: 'publicKeyPem',
+  wrappedPrivateKey: 'wrappedPrivateKey',
+  ownerId: 'ownerId',
+  rotatedAt: 'rotatedAt',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CryptoKeyScalarFieldEnum = (typeof CryptoKeyScalarFieldEnum)[keyof typeof CryptoKeyScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -628,6 +724,12 @@ export const DocumentScalarFieldEnum = {
   uploader: 'uploader',
   notes: 'notes',
   sizeKB: 'sizeKB',
+  signature: 'signature',
+  signatureAlgorithm: 'signatureAlgorithm',
+  signatureKeyId: 'signatureKeyId',
+  payloadHash: 'payloadHash',
+  verifiedBy: 'verifiedBy',
+  verifiedAt: 'verifiedAt',
   ownerId: 'ownerId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -681,16 +783,44 @@ export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
- * Reference to a field of type 'Role'
+ * Reference to a field of type 'KeyPurpose'
  */
-export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
+export type EnumKeyPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KeyPurpose'>
     
 
 
 /**
- * Reference to a field of type 'Role[]'
+ * Reference to a field of type 'KeyPurpose[]'
  */
-export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
+export type ListEnumKeyPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KeyPurpose[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'KeyStatus'
+ */
+export type EnumKeyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KeyStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'KeyStatus[]'
+ */
+export type ListEnumKeyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KeyStatus[]'>
     
 
 
@@ -709,16 +839,16 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'Int'
+ * Reference to a field of type 'Role'
  */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
     
 
 
 /**
- * Reference to a field of type 'Int[]'
+ * Reference to a field of type 'Role[]'
  */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
     
 
 
@@ -886,6 +1016,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
  */
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
+  cryptoKey?: Prisma.CryptoKeyOmit
   user?: Prisma.UserOmit
   document?: Prisma.DocumentOmit
 }

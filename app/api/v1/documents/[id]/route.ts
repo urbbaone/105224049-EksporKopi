@@ -21,6 +21,7 @@ import {
 } from "@/src/lib/auth/rbac";
 import { recordSecurityEvent } from "@/src/lib/security/detector";
 import { extractClientIp } from "@/src/lib/security/logger";
+import { signDocumentVerification } from "@/src/lib/crypto/signature";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -166,7 +167,17 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   try {
     const existing = await db.document.findUnique({
       where: { id: idResult.id },
-      select: { id: true, ownerId: true },
+      select: {
+        id: true,
+        ownerId: true,
+        title: true,
+        type: true,
+        status: true,
+        origin: true,
+        grade: true,
+        uploader: true,
+        notes: true,
+      },
     });
 
     if (!existing) {
@@ -188,6 +199,29 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         details: { targetDocId: idResult.id, role: auth.user.role },
       });
       return forbiddenProblem(instance, permission.reason);
+    }
+
+    // Integrasi Tanda Tangan Digital Ed25519 (Bagian A):
+    // Ketika VERIFIER atau ADMIN memverifikasi / menolak dokumen, sistem menandatangani
+    // payload kanonik dokumen menggunakan kunci privat Ed25519 aktif.
+    if (
+      (auth.user.role === "VERIFIER" || auth.user.role === "ADMIN") &&
+      (status === "Verified" || status === "Rejected")
+    ) {
+      const signMeta = await signDocumentVerification({
+        document: {
+          id: existing.id,
+          title: title ?? existing.title,
+          type: type ?? existing.type,
+          status,
+          origin: origin ?? existing.origin,
+          grade: grade ?? existing.grade,
+          uploader: uploader ?? existing.uploader,
+          notes: notes !== undefined ? notes : existing.notes,
+        },
+        verifierId: auth.user.id,
+      });
+      Object.assign(data, signMeta);
     }
 
     const updated = await db.document.update({
@@ -246,7 +280,17 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
   try {
     const existing = await db.document.findUnique({
       where: { id: idResult.id },
-      select: { id: true, ownerId: true },
+      select: {
+        id: true,
+        ownerId: true,
+        title: true,
+        type: true,
+        status: true,
+        origin: true,
+        grade: true,
+        uploader: true,
+        notes: true,
+      },
     });
 
     if (!existing) {
