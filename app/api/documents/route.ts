@@ -9,7 +9,7 @@ import { requireAuth } from "@/src/lib/auth/rbac";
 
 // ── Skema validasi server-side ──────────────────────────────────────────────
 const createDocumentSchema = z.object({
-  title: z.string().min(5).max(120),
+  title: z.string().trim().min(5).max(120),
   documentType: z.enum([
     "Certificate",
     "Invoice",
@@ -17,10 +17,10 @@ const createDocumentSchema = z.object({
     "ICO Certificate",
     "Bill of Lading",
   ]),
-  origin: z.string().min(3).max(80),
+  origin: z.string().trim().min(3).max(80),
   grade: z.enum(["Grade 1", "Grade 2", "Grade 3"]),
-  uploader: z.string().min(2).max(60),
-  notes: z.string().max(300).optional(),
+  uploader: z.string().trim().min(2).max(60),
+  notes: z.string().trim().max(300).optional(),
 });
 
 // ── GET /api/documents — Ambil dokumen sesuai peran & kepemilikan ───────────

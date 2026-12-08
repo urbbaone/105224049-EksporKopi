@@ -14,6 +14,7 @@ import Link from "next/link";
 const uploadSchema = z.object({
   title: z
     .string()
+    .trim()
     .min(5, "Title must be at least 5 characters")
     .max(120, "Title must not exceed 120 characters"),
   documentType: z.enum(
@@ -22,13 +23,15 @@ const uploadSchema = z.object({
   ),
   origin: z
     .string()
+    .trim()
     .min(3, "Origin must be at least 3 characters"),
   grade: z.enum(["Grade 1", "Grade 2", "Grade 3"], { message: "Please select a grade" }),
   uploader: z
     .string()
+    .trim()
     .min(2, "Uploader name is required")
     .max(60, "Too long"),
-  notes: z.string().max(300, "Notes must be under 300 characters").optional(),
+  notes: z.string().trim().max(300, "Notes must be under 300 characters").optional(),
 });
 
 type UploadFormData = z.infer<typeof uploadSchema>;
