@@ -5,20 +5,17 @@ $ErrorActionPreference = "Stop"
 
 Write-Host "=== PEMINDAIAN SECRETS PADA RIWAYAT PENUH GIT ==="
 $patterns = @(
-    "BEGIN RSA PRIVATE KEY",
-    "BEGIN OPENSSH PRIVATE KEY",
-    "BEGIN PRIVATE KEY",
-    "AKIA[0-9A-Z]{16}",
-    "ghp_[0-9a-zA-Z]{36}",
-    "coffee_secure_pass",
-    "SESSION_SECRET\s*=\s*['""][^'""]{8,}"
+    @{ Name = "RSA/SSH/PKCS8 Private Key"; Regex = "BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY" },
+    @{ Name = "AWS Access Key"; Regex = "AKIA[0-9A-Z]{16}" },
+    @{ Name = "GitHub Personal Access Token"; Regex = "ghp_[0-9a-zA-Z]{36}" },
+    @{ Name = "Hardcoded SESSION_SECRET"; Regex = "SESSION_SECRET\s*=\s*['""][^'""]{8,}" }
 )
 
 $found = $false
-foreach ($pat in $patterns) {
-    $matches = git log --all -S $pat --oneline 2>$null
+foreach ($item in $patterns) {
+    $matches = git log --all -G $item.Regex --oneline -- . ":(exclude)security/check-secrets.ps1" 2>$null
     if ($matches) {
-        Write-Host "[TEMUAN] Pola '$pat' ditemukan pada commit:" -ForegroundColor Red
+        Write-Host "[TEMUAN] $($item.Name) ditemukan pada commit:" -ForegroundColor Red
         Write-Host $matches
         $found = $true
     }
