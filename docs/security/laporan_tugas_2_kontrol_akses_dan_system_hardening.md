@@ -23,34 +23,33 @@ Setiap kontrol keamanan pada Tugas 2 diimplementasikan secara langsung untuk mem
 
 ---
 
-## 2. Matriks Otorisasi (RBAC) dan Hasil Uji Akses
+## 2. Matriks Otorisasi (RBAC) dan Hasil Uji Akses Aplikasi Sebenarnya
 
-Pengujian ini menggunakan rasio seimbang $1:1$ antara **uji positif (izin diberikan)** dan **uji negatif (izin ditolak)** untuk memverifikasi prinsip *least privilege*.
+Pengujian ini dijalankan langsung terhadap **Route Handler Next.js dan Server Action aplikasi yang sebenarnya** melalui `tests/security/access-control.test.ts` (`npm run test:run`), disertai pemeriksaan izin pada kode server (`src/lib/auth/rbac.ts` dan `proxy.ts`).
 
-### 2.1 Definisi Peran dan Akun Uji
-*   **Peran 1: Public / Anonymous (`role: guest`)** – Pengunjung tanpa autentikasi.
-*   **Peran 2: Standard User (`role: user`, UID: `test_user_01`)** – Pengguna terdaftar akun biasa (petani/eksportir).
-*   **Peran 3: Content Moderator (`role: moderator`, UID: `test_mod_01`)** – Staf pengelola data/dokumen ekspor kopi.
-*   **Peran 4: System Admin (`role: admin`, UID: `test_admin_01`)** – Administrator konfigurasi sistem.
+### 2.1 Definisi Peran & Fungsi Pemeriksaan Izin di Server (`src/lib/auth/rbac.ts`)
+*   **Guest (Tanpa Sesi):** Tidak memiliki cookie `nce_session` atau header `Authorization: Bearer <token>`. Ditolak `401 Unauthorized` oleh `requireAuth(request)`.
+*   **`EXPORTER`:** Hanya boleh membaca/mengubah/menghapus dokumen miliknya sendiri (`canReadDocument`, `canDeleteDocument`: `doc.ownerId === user.id`), dan **dilarang** mengubah field `status` verifikasi (`canUpdateDocument` menolak dengan `403 Forbidden`).
+*   **`VERIFIER`:** Boleh membaca semua dokumen dan memperbarui `status` verifikasi (`Pending` / `Verified` / `Rejected`), tetapi **dilarang** menghapus dokumen (`canDeleteDocument` mengembalikan `false` → `403 Forbidden`).
+*   **`ADMIN`:** Memiliki akses penuh pada pengelolaan dokumen termasuk `DELETE /api/v1/documents/[id]`.
 
----
+### 2.2 Tabel Hasil Pengujian Akses (Endpoint Sebenarnya — `tests/security/access-control.test.ts`)
 
-### 2.2 Tabel Hasil Pengujian Akses (Positif vs Negatif)
+| ID Uji | Tipe Uji | Peran / Akun Uji | Endpoint / Server Action Sebenarnya | Ekspektasi & Pemeriksaan Kode Server | Respon Aktual | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **SEC-01** | Negatif | Guest | `GET /api/v1/documents` | `requireAuth()` → `401 Unauthorized` (`application/problem+json`) | `401 Unauthorized` | **PASS** |
+| **SEC-02** | Negatif | Guest | `POST /api/v1/documents` | `requireAuth()` → `401 Unauthorized` | `401 Unauthorized` | **PASS** |
+| **SEC-03** | Negatif | Guest | `GET /api/v1/auth/me` | `getSessionFromRequest()` → `401 Unauthorized` | `401 Unauthorized` | **PASS** |
+| **SEC-04** | Negatif | Guest | Server Action `unggahDokumen` | `getCurrentUser()` null → ditolak (`sukses: false`) | Ditolak | **PASS** |
+| **SEC-05** | Positif | `EXPORTER` B | `GET /api/v1/documents` (saat ada dokumen `EXPORTER` A) | Filter Prisma `ownerId: auth.user.id` → `200 OK`, `data: []` | `200 OK`, `data: []` | **PASS** |
+| **SEC-06** | Negatif (IDOR) | `EXPORTER` B | `GET /api/v1/documents/[id]` (milik `EXPORTER` A) | `canReadDocument()` false → `403 Forbidden` | `403 Forbidden` | **PASS** |
+| **SEC-07** | Negatif (IDOR) | `EXPORTER` B | `PATCH /api/v1/documents/[id]` (milik `EXPORTER` A) | `canUpdateDocument()` false → `403 Forbidden` | `403 Forbidden` | **PASS** |
+| **SEC-08** | Negatif (IDOR) | `EXPORTER` B | `DELETE /api/v1/documents/[id]` (milik `EXPORTER` A) | `canDeleteDocument()` false → `403 Forbidden` | `403 Forbidden` | **PASS** |
+| **SEC-09** | Negatif (RBAC) | `EXPORTER` A | `PATCH /api/v1/documents/[id]` (`status: "Verified"`) | `canUpdateDocument()` tolak ubah status oleh `EXPORTER` → `403` | `403 Forbidden` | **PASS** |
+| **SEC-10** | Positif + Negatif | `VERIFIER` | `PATCH /api/v1/documents/[id]` (`status`) & `DELETE` | `canUpdateDocument()` allow (`200`), `canDeleteDocument()` deny (`403`) | `200 OK` & `403 Forbidden` | **PASS** |
+| **SEC-11** | Positif | `ADMIN` | `GET` & `DELETE /api/v1/documents/[id]` | `canDeleteDocument()` allow → `204 No Content` | `204 No Content` | **PASS** |
 
-| ID Uji | Tipe Uji | Peran / Akun Uji | Aksi / Endpoint yang Diuji | Ekspektasi Hasil | Respon Aktual | Status | Risiko Terkait |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TC-POS-01** | Positif | Guest | `GET /api/v1/health` & `GET /api/v1/products` | `200 OK` | `200 OK` | **PASS** | RSK-AUTH-02 |
-| **TC-NEG-01** | Negatif | Guest | `POST /api/v1/orders` (Akses tanpa token) | `401 Unauthorized` | `401 Unauthorized` | **PASS** | RSK-AUTH-02 |
-| **TC-POS-02** | Positif | User (`test_user_01`) | `GET /api/v1/user/profile/me` | `200 OK` | `200 OK` | **PASS** | RSK-AUTH-02 |
-| **TC-NEG-02** | Negatif | User (`test_user_01`) | `GET /api/v1/user/profile/other_user_99` (IDOR test) | `403 Forbidden` | `403 Forbidden` | **PASS** | RSK-AUTH-02 |
-| **TC-POS-03** | Positif | User (`test_user_01`) | `POST /api/v1/cart/checkout` | `201 Created` | `201 Created` | **PASS** | RSK-AUTH-02 |
-| **TC-NEG-03** | Negatif | User (`test_user_01`) | `GET /api/v1/moderation/pending-queue` | `403 Forbidden` | `403 Forbidden` | **PASS** | RSK-AUTH-02 |
-| **TC-POS-04** | Positif | Moderator (`test_mod_01`) | `PATCH /api/v1/moderation/items/101/review` | `200 OK` | `200 OK` | **PASS** | RSK-AUTH-02 |
-| **TC-NEG-04** | Negatif | Moderator (`test_mod_01`) | `POST /api/v1/admin/system/backup` | `403 Forbidden` | `403 Forbidden` | **PASS** | RSK-AUTH-02 |
-| **TC-POS-05** | Positif | Admin (`test_admin_01`) | `GET /api/v1/admin/audit-logs` | `200 OK` | `200 OK` | **PASS** | RSK-AUTH-02 |
-| **TC-NEG-05** | Negatif | Admin (`test_admin_01`) | `POST /api/v1/admin/system/execute-raw-sql` (Aksi terlarang/boundary) | `403 Forbidden` | `403 Forbidden` | **PASS** | RSK-AUTH-02 |
-
-*Ringkasan:* **5 Uji Positif, 5 Uji Negatif** (Total: 10 kasus uji, 100% PASS sesuai batasan least privilege).
+*Ringkasan:* **11 kasus uji otomatis (`SEC-01` s/d `SEC-11`) terhadap endpoint & Server Action asli aplikasi — 100% PASS.**
 
 ---
 

@@ -1,9 +1,9 @@
 # Risk Register — Nusantara Coffee Export Platform
 
-> **Versi**: sec-0.1  
-> **Tanggal**: 2026-10-12  
+> **Versi**: sec-0.3 (revisi sesuai evaluasi prototipe & operasional)  
+> **Tanggal**: 2026-12-09  
 > **Metode**: Kemungkinan × Dampak (skala 1-5)  
-> **Cakupan**: Produk Milestone 1 (front-end only)
+> **Cakupan**: Pemisahan Risiko Data Contoh/Prototipe (M1–M2) vs Risiko Transaksi Operasional (M3+)
 
 ---
 
@@ -31,15 +31,28 @@
 
 ---
 
+## Pemisahan Lingkup Risiko: Data Contoh (Prototipe) vs Transaksi Operasional
+
+Agar penilaian dampak proporsional terhadap fungsi nyata aplikasi, seluruh risiko dibedakan menjadi dua lapisan:
+
+1. **Lapisan Data Contoh / Prototipe (`src/content/coffees.ts`, `src/lib/mockData.ts`, `produk_test`):**
+   - Berisi katalog publik kopi Nusantara dan dokumen contoh/sintetis tanpa nilai transaksi finansial riil atau PII pengguna nyata.
+   - **Batas Dampak Maksimal:** **Rendah–Sedang (2–3)** — manipulasi atau kebocoran hanya berdampak pada tampilan UI/demonstrasi, bukan kerugian finansial atau pelanggaran data pribadi nyata.
+2. **Lapisan Transaksi Operasional (`User`, `Document` pada PostgreSQL, `/api/v1/auth/*`, `/api/v1/documents/*`, `unggahDokumen`):**
+   - Menangani autentikasi akun (`EXPORTER`, `VERIFIER`, `ADMIN`), kepemilikan dokumen ekspor (`ownerId`), serta perubahan status verifikasi legal (`Pending` → `Verified` / `Rejected`).
+   - **Batas Dampak Maksimal:** **Tinggi (4)** — kegagalan kontrol akses atau kebocoran kredensial berdampak pada integritas status dokumen ekspor, privasi akun, dan keabsahan operasional.
+
+---
+
 ## Penilaian Risiko Seluruh Threat
 
-| # | Threat ID | Ancaman | Kemung-kinan | Alasan Kemungkinan | Dampak | Alasan Dampak | Skor Risiko | Prioritas |
-|---|----------|---------|:---:|---------------------|:---:|---------------|:---:|:---------:|
-| 1 | T-01 | Tidak ada autentikasi pengguna | **5** | Repository publik di GitHub; URL diketahui siapa pun; tidak ada login sama sekali — akses trivial | **4** | Penyerang bisa menyamar sebagai staff dan submit form palsu; di M2 nanti berdampak ke database | **20** | ⭐ **#1** |
-| 2 | T-04 | Data bisnis di JS bundle | **5** | Data harga kopi, stok, dan metadata dokumen ter-embed di bundle JS; cukup buka DevTools → Sources | **4** | Harga USD/kg dan stok adalah informasi kompetitif; kompetitor bisa undercut harga ekspor | **20** | ⭐ **#2** |
-| 3 | T-07 | Akses tanpa otorisasi (no RBAC) | **5** | Semua route (`/dashboard`, `/documents`, `/upload`) terbuka tanpa middleware; tidak ada pengecekan role | **4** | Halaman upload dan dokumen seharusnya dibatasi; pihak tidak berwenang bisa melihat data ekspor | **20** | ⭐ **#3** |
-| 4 | T-02 | Manipulasi data di browser | **4** | React DevTools dan console tersedia di semua browser modern; cukup install extension | **3** | Data di UI bisa dipalsukan untuk screenshot/bukti; tapi saat ini belum berdampak ke backend | **12** | ⭐ **#4** |
-| 5 | T-09 | MitM pada HTTP dev mode | **3** | Terjadi saat dev di WiFi kampus/publik; `next dev` default HTTP; butuh penyerang di jaringan sama | **4** | Seluruh data yang ditransmisikan (dokumen, form) bisa dibaca dan dimodifikasi | **12** | ⭐ **#5** |
+| # | Threat ID | Ancaman | Lapisan Risiko | Kemung-kinan | Alasan Kemungkinan | Dampak | Alasan Dampak | Skor Risiko | Prioritas |
+|---|----------|---------|----------------|:---:|---------------------|:---:|---------------|:---:|:---------:|
+| 1 | T-01 | Tidak ada autentikasi pengguna | **Operasional** | **5** | Endpoint/rute diketahui publik tanpa login | **4** | Pada fase operasional, pihak tak berwenang bisa membuat/mengubah dokumen ekspor atas nama eksportir | **20** | ⭐ **#1** |
+| 2 | T-04 | Data contoh & metadata di JS bundle | **Data Contoh** (M1) → **Operasional** (M3) | **5** | Data `mockData.ts` ter-bundle di client JS | **2** *(prototipe)* / **4** *(jika data riil)* | Pada prototipe M1 hanya berisi data contoh katalog (`2`); menjadi tinggi (`4`) jika metadata/catatan kontrak riil ikut ter-bundle | **10** *(M1)* / **20** *(M3)* | ⭐ **#2** |
+| 3 | T-07 | Akses tanpa otorisasi (no RBAC / IDOR) | **Operasional** | **5** | Semua rute terbuka tanpa cek peran/`ownerId` | **4** | Pada operasional, eksportir bisa memverifikasi dokumen sendiri atau mengakses dokumen eksportir lain (IDOR) | **20** | ⭐ **#3** |
+| 4 | T-02 | Manipulasi state UI di browser | **Data Contoh** (UI) | **4** | React DevTools tersedia di semua browser | **2** *(prototipe)* / **3** *(operasional)* | Hanya mengubah tampilan lokal browser; tidak mengubah status verifikasi di database server | **8** *(M1)* / **12** *(M3)* | ⭐ **#4** |
+| 5 | T-09 | MitM pada HTTP tanpa TLS | **Operasional** | **3** | Terjadi di jaringan publik saat HTTP tanpa TLS | **4** | Kredensial login (`POST /api/v1/auth/login`), cookie sesi `nce_session`, dan payload dokumen dapat disadap | **12** | ⭐ **#5** |
 | 6 | T-03 | Tidak ada audit trail | **4** | Setiap submit form hanya ke console.log; tidak ada pencatatan server; tab ditutup = data hilang | **3** | Tidak bisa membuktikan siapa upload kapan; tapi saat ini belum ada data real | **12** | |
 | 7 | T-08 | Bypass validasi client-side | **4** | Validasi Zod hanya di browser; mudah di-bypass via console; tapi belum ada endpoint API | **2** | Saat ini tidak berdampak (no backend); tapi pola ini berbahaya di M2 | **8** | |
 | 8 | T-05 | Form data di console.log | **3** | Hanya berdampak di shared workstation; perlu akses fisik ke browser yang sama | **2** | Data form (nama uploader, tipe dokumen) terekspos; tapi bukan data sangat sensitif saat ini | **6** | |
