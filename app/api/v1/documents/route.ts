@@ -15,6 +15,11 @@ import {
   validationProblem,
 } from "@/src/lib/api/problem";
 import { requireAuth } from "@/src/lib/auth/rbac";
+import {
+  detectSuspiciousPattern,
+  recordSecurityEvent,
+} from "@/src/lib/security/detector";
+import { extractClientIp } from "@/src/lib/security/logger";
 
 /**
  * GET /api/v1/documents
@@ -24,15 +29,51 @@ import { requireAuth } from "@/src/lib/auth/rbac";
  */
 export async function GET(request: NextRequest) {
   const instance = request.nextUrl.pathname;
+  const sourceIp = extractClientIp(request);
   const auth = requireAuth(request);
   if (!auth.ok) {
+    recordSecurityEvent({
+      eventType: "AUTH_UNAUTHENTICATED",
+      severity: "LOW",
+      actor: "anonymous",
+      sourceIp,
+      path: instance,
+      method: "GET",
+      statusCode: 401,
+      outcome: "DENIED",
+    });
     return auth.response;
   }
 
   const rawQuery = Object.fromEntries(request.nextUrl.searchParams.entries());
+  const combinedQueryValues = Object.values(rawQuery).join(" ");
+  const suspiciousPattern = detectSuspiciousPattern(combinedQueryValues);
+  if (suspiciousPattern) {
+    recordSecurityEvent({
+      eventType: "SUSPICIOUS_PAYLOAD",
+      severity: "HIGH",
+      actor: auth.user.id,
+      sourceIp,
+      path: instance,
+      method: "GET",
+      statusCode: 400,
+      outcome: "DENIED",
+      details: { pattern: suspiciousPattern },
+    });
+  }
 
   const parsedQuery = documentQueryV1Schema.safeParse(rawQuery);
   if (!parsedQuery.success) {
+    recordSecurityEvent({
+      eventType: "VALIDATION_FAILED",
+      severity: "LOW",
+      actor: auth.user.id,
+      sourceIp,
+      path: instance,
+      method: "GET",
+      statusCode: 400,
+      outcome: "DENIED",
+    });
     return problemResponse({
       type: "https://api.nusantara-coffee.local/problems/invalid-query",
       title: "Bad Request",
@@ -110,8 +151,19 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   const instance = request.nextUrl.pathname;
+  const sourceIp = extractClientIp(request);
   const auth = requireAuth(request);
   if (!auth.ok) {
+    recordSecurityEvent({
+      eventType: "AUTH_UNAUTHENTICATED",
+      severity: "LOW",
+      actor: "anonymous",
+      sourceIp,
+      path: instance,
+      method: "POST",
+      statusCode: 401,
+      outcome: "DENIED",
+    });
     return auth.response;
   }
 
@@ -148,6 +200,18 @@ export async function POST(request: NextRequest) {
     });
 
     revalidateTag("document", "max");
+
+    recordSecurityEvent({
+      eventType: "DOC_CREATED",
+      severity: "INFO",
+      actor: auth.user.id,
+      sourceIp,
+      path: instance,
+      method: "POST",
+      statusCode: 201,
+      outcome: "SUCCESS",
+      details: { documentId: document.id, role: auth.user.role },
+    });
 
     return NextResponse.json(
       { data: document },

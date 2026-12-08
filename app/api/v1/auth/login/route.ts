@@ -7,6 +7,9 @@ import { loginSchema } from "@/src/lib/api/auth-schema";
 import { parseJsonBody, problemResponse, validationProblem } from "@/src/lib/api/problem";
 import { verifyStoredPassword } from "@/src/lib/auth/password";
 import { createSessionToken, setSessionCookie } from "@/src/lib/auth/session";
+import { maskEmail } from "@/src/lib/security/data-protection";
+import { recordSecurityEvent } from "@/src/lib/security/detector";
+import { extractClientIp } from "@/src/lib/security/logger";
 
 export async function POST(request: NextRequest) {
   const instance = request.nextUrl.pathname;
@@ -22,10 +25,22 @@ export async function POST(request: NextRequest) {
   }
 
   const { email, password } = parsed.data;
+  const sourceIp = extractClientIp(request);
 
   try {
     const user = await db.user.findUnique({ where: { email } });
     if (!user || !verifyStoredPassword(password, user.passwordHash)) {
+      recordSecurityEvent({
+        eventType: "AUTH_LOGIN_FAILED",
+        severity: "MEDIUM",
+        actor: maskEmail(email),
+        sourceIp,
+        path: instance,
+        method: "POST",
+        statusCode: 401,
+        outcome: "DENIED",
+        details: { reason: "invalid_credentials" },
+      });
       return problemResponse({
         type: "https://api.nusantara-coffee.local/problems/invalid-credentials",
         title: "Unauthorized",
@@ -34,6 +49,18 @@ export async function POST(request: NextRequest) {
         instance,
       });
     }
+
+    recordSecurityEvent({
+      eventType: "AUTH_LOGIN_SUCCESS",
+      severity: "INFO",
+      actor: user.id,
+      sourceIp,
+      path: instance,
+      method: "POST",
+      statusCode: 200,
+      outcome: "SUCCESS",
+      details: { role: user.role },
+    });
 
     const token = createSessionToken({
       id: user.id,

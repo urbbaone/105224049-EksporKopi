@@ -19,6 +19,8 @@ import {
   forbiddenProblem,
   requireAuth,
 } from "@/src/lib/auth/rbac";
+import { recordSecurityEvent } from "@/src/lib/security/detector";
+import { extractClientIp } from "@/src/lib/security/logger";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -49,8 +51,19 @@ function notFoundProblem(id: string, instance: string) {
  */
 export async function GET(request: NextRequest, { params }: RouteContext) {
   const instance = request.nextUrl.pathname;
+  const sourceIp = extractClientIp(request);
   const auth = requireAuth(request);
   if (!auth.ok) {
+    recordSecurityEvent({
+      eventType: "AUTH_UNAUTHENTICATED",
+      severity: "LOW",
+      actor: "anonymous",
+      sourceIp,
+      path: instance,
+      method: "GET",
+      statusCode: 401,
+      outcome: "DENIED",
+    });
     return auth.response;
   }
 
@@ -69,6 +82,17 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     }
 
     if (!canReadDocument(auth.user, document)) {
+      recordSecurityEvent({
+        eventType: "ACCESS_DENIED_IDOR",
+        severity: "MEDIUM",
+        actor: auth.user.id,
+        sourceIp,
+        path: instance,
+        method: "GET",
+        statusCode: 403,
+        outcome: "DENIED",
+        details: { targetDocId: idResult.id, role: auth.user.role },
+      });
       return forbiddenProblem(
         instance,
         "Anda tidak memiliki izin untuk mengakses dokumen milik pengguna lain."
@@ -94,8 +118,19 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
  */
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const instance = request.nextUrl.pathname;
+  const sourceIp = extractClientIp(request);
   const auth = requireAuth(request);
   if (!auth.ok) {
+    recordSecurityEvent({
+      eventType: "AUTH_UNAUTHENTICATED",
+      severity: "LOW",
+      actor: "anonymous",
+      sourceIp,
+      path: instance,
+      method: "PATCH",
+      statusCode: 401,
+      outcome: "DENIED",
+    });
     return auth.response;
   }
 
@@ -140,6 +175,18 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
     const permission = canUpdateDocument(auth.user, existing, { status });
     if (!permission.allowed) {
+      const isRbac = existing.ownerId === auth.user.id;
+      recordSecurityEvent({
+        eventType: isRbac ? "ACCESS_DENIED_RBAC" : "ACCESS_DENIED_IDOR",
+        severity: "MEDIUM",
+        actor: auth.user.id,
+        sourceIp,
+        path: instance,
+        method: "PATCH",
+        statusCode: 403,
+        outcome: "DENIED",
+        details: { targetDocId: idResult.id, role: auth.user.role },
+      });
       return forbiddenProblem(instance, permission.reason);
     }
 
@@ -175,8 +222,19 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
  */
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const instance = request.nextUrl.pathname;
+  const sourceIp = extractClientIp(request);
   const auth = requireAuth(request);
   if (!auth.ok) {
+    recordSecurityEvent({
+      eventType: "AUTH_UNAUTHENTICATED",
+      severity: "LOW",
+      actor: "anonymous",
+      sourceIp,
+      path: instance,
+      method: "DELETE",
+      statusCode: 401,
+      outcome: "DENIED",
+    });
     return auth.response;
   }
 
@@ -196,6 +254,20 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     }
 
     if (!canDeleteDocument(auth.user, existing)) {
+      recordSecurityEvent({
+        eventType:
+          existing.ownerId === auth.user.id
+            ? "ACCESS_DENIED_RBAC"
+            : "ACCESS_DENIED_IDOR",
+        severity: "MEDIUM",
+        actor: auth.user.id,
+        sourceIp,
+        path: instance,
+        method: "DELETE",
+        statusCode: 403,
+        outcome: "DENIED",
+        details: { targetDocId: idResult.id, role: auth.user.role },
+      });
       return forbiddenProblem(
         instance,
         "Anda tidak memiliki izin untuk menghapus dokumen ini."

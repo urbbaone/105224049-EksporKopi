@@ -7,6 +7,9 @@ import { registerSchema } from "@/src/lib/api/auth-schema";
 import { parseJsonBody, problemResponse, validationProblem } from "@/src/lib/api/problem";
 import { hashPassword } from "@/src/lib/auth/password";
 import { createSessionToken, setSessionCookie } from "@/src/lib/auth/session";
+import { maskEmail } from "@/src/lib/security/data-protection";
+import { recordSecurityEvent } from "@/src/lib/security/detector";
+import { extractClientIp } from "@/src/lib/security/logger";
 
 export async function POST(request: NextRequest) {
   const instance = request.nextUrl.pathname;
@@ -22,10 +25,21 @@ export async function POST(request: NextRequest) {
   }
 
   const { name, email, password } = parsed.data;
+  const sourceIp = extractClientIp(request);
 
   try {
     const existing = await db.user.findUnique({ where: { email } });
     if (existing) {
+      recordSecurityEvent({
+        eventType: "AUTH_REGISTER_CONFLICT",
+        severity: "LOW",
+        actor: maskEmail(email),
+        sourceIp,
+        path: instance,
+        method: "POST",
+        statusCode: 409,
+        outcome: "DENIED",
+      });
       return problemResponse({
         type: "https://api.nusantara-coffee.local/problems/conflict",
         title: "Conflict",
@@ -60,6 +74,17 @@ export async function POST(request: NextRequest) {
 
     const response = NextResponse.json({ data: user }, { status: 201 });
     setSessionCookie(response, token);
+    recordSecurityEvent({
+      eventType: "AUTH_REGISTER_SUCCESS",
+      severity: "INFO",
+      actor: user.id,
+      sourceIp,
+      path: instance,
+      method: "POST",
+      statusCode: 201,
+      outcome: "SUCCESS",
+      details: { role: user.role },
+    });
     return response;
   } catch (error) {
     console.error("[POST /api/v1/auth/register] Error:", error);
