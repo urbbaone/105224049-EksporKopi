@@ -1,7 +1,7 @@
 # ☕ Nusantara Coffee Export — Secure Document Platform
 
-> **Praktikum Pengembangan Aplikasi Web (PAW)**
-> Milestone 1 — Front-End UI
+> **Praktikum & Mata Kuliah Pengembangan Aplikasi Web (PAW)**
+> Milestone 3 (`v0.3`) — RESTful API, Integrasi Layanan Eksternal, Autentikasi, Otorisasi, dan Keamanan Web
 
 ---
 
@@ -124,9 +124,40 @@ npm start
 
 | Milestone | Cakupan |
 |---|---|
-| **M1 (sekarang)** | Front-End UI: React, TypeScript, Tailwind, form validasi |
-| **M2** | Backend API (Node.js/Express), database PostgreSQL, JWT auth |
-| **M3** | Kriptografi: enkripsi AES-256, digital signature RSA, HTTPS/TLS |
+| **M1 (`v0.1`)** | Front-End UI: React, TypeScript, Tailwind CSS v4, form validasi Zod |
+| **M2 (`v0.2`)** | Database PostgreSQL + Prisma 7, Server Actions, CRUD Dokumen |
+| **M3 (`v0.3`)** | RESTful API v1 (RFC 9457), Integrasi Open-Meteo (`WeatherWidget`), Autentikasi PBKDF2 + HMAC Session, RBAC (`EXPORTER`, `VERIFIER`, `ADMIN`), Kontrol Kepemilikan (IDOR), OpenAPI, & Uji Keamanan Vitest |
+
+---
+
+## 🔐 Autentikasi, RBAC, dan Integrasi Layanan (v0.3)
+
+### Endpoint RESTful API v1
+- `POST /api/v1/auth/register` — Registrasi akun eksportir baru (otomatis `role: EXPORTER`)
+- `POST /api/v1/auth/login` — Login & penerbitan cookie sesi `HttpOnly` bertanda tangan HMAC-SHA256
+- `POST /api/v1/auth/logout` — Penghapusan cookie sesi
+- `GET /api/v1/auth/me` — Profil sesi aktif (`401` jika belum masuk)
+- `GET /api/v1/documents` & `POST /api/v1/documents` — Koleksi dokumen terfilter `ownerId` untuk `EXPORTER`
+- `GET /api/v1/documents/[id]`, `PATCH /api/v1/documents/[id]`, `DELETE /api/v1/documents/[id]` — Detail, pembaruan parsial, & penghapusan dengan pemeriksaan kepemilikan + peran (`VERIFIER`/`ADMIN` untuk ubah `status`)
+- `GET /api/v1/cuaca` — Konsumsi layanan cuaca eksternal Open-Meteo (terintegrasi pada `WeatherWidget` di halaman Dashboard dengan indikator loading, error handling, dan retry)
+
+Seluruh error API menggunakan standar **RFC 9457 Problem Details** (`application/problem+json`). Spesifikasi lengkap tersedia di [`docs/api/openapi.yaml`](./docs/api/openapi.yaml), dan dokumentasi keamanan serta pemetaan **OWASP Top 10:2025** tersedia di [`docs/keamanan.md`](./docs/keamanan.md).
+
+### Konfigurasi Environment Variables
+Salin `.env.example` menjadi `.env` (dan `.env.test` untuk pengujian) tanpa menyimpan kredensial nyata di repository:
+```bash
+DATABASE_URL="postgresql://user:password@localhost:5432/coffee_export_db"
+SESSION_SECRET="minimal-32-karakter-rahasia-acak"
+CUACA_API_URL="https://api.open-meteo.com/v1/forecast"
+```
+
+### Pengujian Otomatis (Vitest)
+```bash
+npm run db:test
+npm run test:run
+npm run lint
+npm run build
+```
 
 ---
 

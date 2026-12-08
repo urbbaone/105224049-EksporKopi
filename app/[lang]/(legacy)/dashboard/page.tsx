@@ -1,6 +1,11 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { dashboardStats, mockDocuments, mockCoffees } from "@/src/lib/mockData";
 import { StatCard } from "@/src/components/Card";
 import { Container, Icon, SectionHeading, StatusPill, type IconName } from "@/src/components/ui";
+import { WeatherWidget } from "@/src/components/WeatherWidget";
+import { AuthStatusBar } from "@/src/components/AuthStatusBar";
+import { getCurrentUser } from "@/src/lib/auth/session";
 import Link from "next/link";
 
 const statIcons: Record<string, IconName> = {
@@ -10,7 +15,20 @@ const statIcons: Record<string, IconName> = {
   "Coffee Varieties": "bean",
 };
 
-export default function DashboardPage() {
+async function AuthenticatedSessionBanner({ lang }: { lang: string }) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect(`/${lang}/login`);
+  }
+  return <AuthStatusBar name={user.name} email={user.email} role={user.role} lang={lang} />;
+}
+
+export default async function DashboardPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
   const recentDocs = mockDocuments.slice(0, 4);
 
   return (
@@ -29,6 +47,13 @@ export default function DashboardPage() {
 
       <section className="py-12 lg:py-16">
         <Container width="wide" className="space-y-12">
+          {/* Session & Role Status (di dalam Suspense untuk Cache Components) */}
+          <Suspense fallback={<div className="h-14 animate-pulse rounded-card border border-line bg-card" />}>
+            <AuthenticatedSessionBanner lang={lang} />
+          </Suspense>
+
+          {/* External Weather Integration */}
+          <WeatherWidget />
           {/* Stats Grid */}
           <section aria-labelledby="stats-heading">
             <h2 id="stats-heading" className="sr-only">Summary Statistics</h2>

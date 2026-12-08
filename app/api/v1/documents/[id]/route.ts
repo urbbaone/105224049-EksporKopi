@@ -12,6 +12,13 @@ import {
   readDocumentId,
   validationProblem,
 } from "@/src/lib/api/problem";
+import {
+  canDeleteDocument,
+  canReadDocument,
+  canUpdateDocument,
+  forbiddenProblem,
+  requireAuth,
+} from "@/src/lib/auth/rbac";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -42,6 +49,11 @@ function notFoundProblem(id: string, instance: string) {
  */
 export async function GET(request: NextRequest, { params }: RouteContext) {
   const instance = request.nextUrl.pathname;
+  const auth = requireAuth(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const idResult = await readDocumentId(params, instance);
   if (!idResult.ok) {
     return idResult.response;
@@ -54,6 +66,13 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
     if (!document) {
       return notFoundProblem(idResult.id, instance);
+    }
+
+    if (!canReadDocument(auth.user, document)) {
+      return forbiddenProblem(
+        instance,
+        "Anda tidak memiliki izin untuk mengakses dokumen milik pengguna lain."
+      );
     }
 
     return NextResponse.json({ data: document }, { status: 200 });
@@ -75,6 +94,11 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
  */
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const instance = request.nextUrl.pathname;
+  const auth = requireAuth(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const idResult = await readDocumentId(params, instance);
   if (!idResult.ok) {
     return idResult.response;
@@ -105,6 +129,20 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   };
 
   try {
+    const existing = await db.document.findUnique({
+      where: { id: idResult.id },
+      select: { id: true, ownerId: true },
+    });
+
+    if (!existing) {
+      return notFoundProblem(idResult.id, instance);
+    }
+
+    const permission = canUpdateDocument(auth.user, existing, { status });
+    if (!permission.allowed) {
+      return forbiddenProblem(instance, permission.reason);
+    }
+
     const updated = await db.document.update({
       where: { id: idResult.id },
       data,
@@ -137,12 +175,33 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
  */
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const instance = request.nextUrl.pathname;
+  const auth = requireAuth(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const idResult = await readDocumentId(params, instance);
   if (!idResult.ok) {
     return idResult.response;
   }
 
   try {
+    const existing = await db.document.findUnique({
+      where: { id: idResult.id },
+      select: { id: true, ownerId: true },
+    });
+
+    if (!existing) {
+      return notFoundProblem(idResult.id, instance);
+    }
+
+    if (!canDeleteDocument(auth.user, existing)) {
+      return forbiddenProblem(
+        instance,
+        "Anda tidak memiliki izin untuk menghapus dokumen ini."
+      );
+    }
+
     await db.document.delete({
       where: { id: idResult.id },
     });

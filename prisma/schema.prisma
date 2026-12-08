@@ -12,6 +12,32 @@ datasource db {
 }
 
 // ─────────────────────────────────────────────────────────
+// Peran pengguna (RBAC)
+// ─────────────────────────────────────────────────────────
+enum Role {
+  EXPORTER
+  VERIFIER
+  ADMIN
+}
+
+// ─────────────────────────────────────────────────────────
+// Model pengguna untuk autentikasi & kontrol kepemilikan
+// ─────────────────────────────────────────────────────────
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(EXPORTER)
+  documents    Document[]
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────────────────
 // Model utama: Dokumen ekspor kopi
 // ─────────────────────────────────────────────────────────
 model Document {
@@ -25,8 +51,12 @@ model Document {
   notes     String?                         // Catatan tambahan (opsional)
   sizeKB    Int      @default(0)            // Ukuran file (placeholder)
 
+  ownerId   String?                         // Relasi pemilik dokumen (IDOR check)
+  owner     User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())       // Waktu upload
   updatedAt DateTime @updatedAt            // Waktu update terakhir
 
+  @@index([ownerId])
   @@map("documents")                        // Nama tabel di database
 }

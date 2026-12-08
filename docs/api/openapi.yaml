@@ -14,15 +14,105 @@ servers:
   - url: http://localhost:3000/api/v1
     description: Server pengembangan lokal
 
-security: []
+security:
+  - cookieAuth: []
+  - bearerAuth: []
 
 tags:
+  - name: Auth
+    description: Autentikasi pengguna, manajemen sesi cookie HttpOnly, dan identitas aktif
   - name: Documents
     description: Operasi koleksi, detail, pembaruan parsial, penghapusan, dan relasi dokumen ekspor kopi
   - name: Cuaca
     description: Konsumsi layanan cuaca eksternal untuk data suhu dan waktu terkini
 
 paths:
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Daftar akun eksportir baru
+      operationId: registerUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 80
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+      responses:
+        "201":
+          description: Pengguna berhasil terdaftar (role EXPORTER) dan sesi cookie ditetapkan
+        "409":
+          $ref: "#/components/responses/ConflictProblem"
+        "422":
+          $ref: "#/components/responses/ValidationProblem"
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Masuk dan terbitkan cookie sesi HttpOnly
+      operationId: loginUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 1
+      responses:
+        "200":
+          description: Autentikasi berhasil dan cookie nce_session ditetapkan
+        "401":
+          $ref: "#/components/responses/UnauthorizedProblem"
+        "422":
+          $ref: "#/components/responses/ValidationProblem"
+
+  /auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: Keluar dan hapus cookie sesi
+      operationId: logoutUser
+      security: []
+      responses:
+        "200":
+          description: Sesi berhasil dihapus
+
+  /auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Ambil profil pengguna yang sedang masuk
+      operationId: getCurrentUser
+      responses:
+        "200":
+          description: Data pengguna aktif dari sesi terverifikasi
+        "401":
+          $ref: "#/components/responses/UnauthorizedProblem"
+
   /documents:
     get:
       tags:
@@ -587,6 +677,20 @@ components:
             $ref: "#/components/schemas/ProblemFieldError"
 
   responses:
+    UnauthorizedProblem:
+      description: Sesi autentikasi tidak ditemukan, tidak valid, atau kedaluwarsa
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+    ForbiddenProblem:
+      description: Peran tidak berwenang atau melanggar kontrol kepemilikan objek (IDOR)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
     BadRequestProblem:
       description: Permintaan tidak valid (query, ID, atau JSON rusak)
       content:
@@ -621,3 +725,12 @@ components:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/ProblemDetails"
+
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: nce_session
+    bearerAuth:
+      type: http
+      scheme: bearer

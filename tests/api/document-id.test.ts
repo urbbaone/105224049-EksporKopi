@@ -11,11 +11,20 @@ import { NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import db from "@/src/lib/db";
 import { GET, PATCH, DELETE } from "@/app/api/v1/documents/[id]/route";
+import { createSessionToken } from "@/src/lib/auth/session";
+import { hashPassword } from "@/src/lib/auth/password";
 
-function makeRequest(id: string, init?: RequestInit) {
+let exporterToken = "";
+let verifierToken = "";
+
+function makeRequest(id: string, init?: RequestInit, token?: string) {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("authorization")) {
+    headers.set("authorization", `Bearer ${token ?? exporterToken}`);
+  }
   return new NextRequest(
     new URL(`http://localhost:3000/api/v1/documents/${id}`),
-    init as never
+    { ...init, headers } as never
   );
 }
 
@@ -29,6 +38,38 @@ describe("API /api/v1/documents/[id]", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await db.document.deleteMany();
+    await db.user.deleteMany();
+
+    const exporter = await db.user.create({
+      data: {
+        name: "Bagas Eksportir",
+        email: "bagas.id@test.local",
+        passwordHash: hashPassword("TestPass123!"),
+        role: "EXPORTER",
+      },
+    });
+    const verifier = await db.user.create({
+      data: {
+        name: "QC Verifier",
+        email: "verifier.id@test.local",
+        passwordHash: hashPassword("TestPass123!"),
+        role: "VERIFIER",
+      },
+    });
+
+    exporterToken = createSessionToken({
+      id: exporter.id,
+      email: exporter.email,
+      name: exporter.name,
+      role: exporter.role,
+    });
+    verifierToken = createSessionToken({
+      id: verifier.id,
+      email: verifier.email,
+      name: verifier.name,
+      role: verifier.role,
+    });
+
     const created = await db.document.create({
       data: {
         title: "Phytosanitary Kintamani 01",
@@ -38,6 +79,7 @@ describe("API /api/v1/documents/[id]", () => {
         grade: "Grade 1",
         uploader: "Bagas",
         sizeKB: 90,
+        ownerId: exporter.id,
       },
     });
     seededId = created.id;
@@ -77,14 +119,18 @@ describe("API /api/v1/documents/[id]", () => {
 
   it("PATCH valid mengembalikan 200, memperbarui data, dan memanggil revalidateTag", async () => {
     const res = await PATCH(
-      makeRequest(seededId, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: "Verified",
-          notes: "Lolos pemeriksaan karantina",
-        }),
-      }),
+      makeRequest(
+        seededId,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: "Verified",
+            notes: "Lolos pemeriksaan karantina",
+          }),
+        },
+        verifierToken
+      ),
       makeCtx(seededId)
     );
 

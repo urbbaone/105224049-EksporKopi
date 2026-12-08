@@ -1,8 +1,11 @@
 "use server";
 // app/unggah/actions.ts — Server Action pengunggahan dokumen ekspor
-// Validasi server-side wajib (tidak bergantung pada validasi klien)
+// Validasi server-side + pemeriksaan autentikasi & kepemilikan wajib
 
+import { revalidateTag } from "next/cache";
 import { skemaUnggah, type DataUnggah } from "@/lib/schema";
+import { getCurrentUser } from "@/src/lib/auth/session";
+import db from "@/src/lib/db";
 
 export interface HasilUnggah {
   sukses: boolean;
@@ -14,6 +17,15 @@ export async function unggahDokumen(
   _state: HasilUnggah | null,
   formData: FormData
 ): Promise<HasilUnggah> {
+  // ── 0. Pemeriksaan autentikasi di sisi server ────────────────────────────
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      sukses: false,
+      pesan: "Autentikasi diperlukan. Silakan masuk terlebih dahulu sebelum mengunggah dokumen.",
+    };
+  }
+
   // ── 1. Parsing data mentah dari FormData ────────────────────────────────
   const dataRaw = {
     judul: formData.get("judul"),
@@ -40,27 +52,39 @@ export async function unggahDokumen(
     return { sukses: false, pesan: "Data tidak valid. Periksa kolom yang ditandai.", galat };
   }
 
-  // ── 3. Aturan semantik: cek duplikasi judul dokumen ─────────────────────
-  // Aturan ini tidak dapat diperiksa oleh Zod karena memerlukan query ke database.
-  // Zod hanya bisa memvalidasi struktur dan format data, bukan keunikan data
-  // terhadap rekaman yang sudah ada di sistem penyimpanan.
-  //
-  // Contoh implementasi saat database tersedia (Milestone 2):
-  // const existing = await db.document.findFirst({
-  //   where: { judul: hasil.data.judul },
-  // });
-  // if (existing) {
-  //   return {
-  //     sukses: false,
-  //     pesan: "Duplikasi terdeteksi.",
-  //     galat: { judul: `Dokumen dengan judul "${hasil.data.judul}" sudah ada di repositori.` },
-  //   };
-  // }
-  //
-  // Untuk saat ini (tanpa database), simulasi pengecekan duplikasi ditiadakan.
+  // ── 3. Aturan semantik: cek duplikasi judul dokumen di database ─────────
+  const existing = await db.document.findFirst({
+    where: {
+      title: hasil.data.judul,
+      ownerId: user.id,
+    },
+    select: { id: true },
+  });
+  if (existing) {
+    return {
+      sukses: false,
+      pesan: "Duplikasi terdeteksi.",
+      galat: {
+        judul: `Dokumen dengan judul "${hasil.data.judul}" sudah ada di repositori Anda.`,
+      },
+    };
+  }
 
-  // ── 4. Simpan data (simulasi, belum ada database) ────────────────────────
-  console.log("[Server Action] Data tervalidasi:", hasil.data);
+  // ── 4. Simpan ke database dengan ownerId pengguna terautentikasi ─────────
+  await db.document.create({
+    data: {
+      title: hasil.data.judul,
+      type: hasil.data.jenisDokumen,
+      origin: hasil.data.asalDaerah,
+      grade: hasil.data.gradKopi,
+      uploader: user.name,
+      notes: hasil.data.catatan ?? null,
+      status: "Pending",
+      ownerId: user.id,
+    },
+  });
+
+  revalidateTag("document", "max");
 
   return {
     sukses: true,

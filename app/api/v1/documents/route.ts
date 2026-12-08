@@ -14,14 +14,21 @@ import {
   problemResponse,
   validationProblem,
 } from "@/src/lib/api/problem";
+import { requireAuth } from "@/src/lib/auth/rbac";
 
 /**
  * GET /api/v1/documents
  * Mengambil koleksi dokumen dengan validasi query Zod, filter model Document,
  * paginasi, dan total metadata melalui transaksi Prisma.
+ * Peran EXPORTER hanya melihat dokumen miliknya; VERIFIER dan ADMIN melihat semua.
  */
 export async function GET(request: NextRequest) {
   const instance = request.nextUrl.pathname;
+  const auth = requireAuth(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const rawQuery = Object.fromEntries(request.nextUrl.searchParams.entries());
 
   const parsedQuery = documentQueryV1Schema.safeParse(rawQuery);
@@ -43,6 +50,7 @@ export async function GET(request: NextRequest) {
     parsedQuery.data;
 
   const where: Prisma.DocumentWhereInput = {
+    ...(auth.user.role === "EXPORTER" ? { ownerId: auth.user.id } : {}),
     ...(status ? { status } : {}),
     ...(type ? { type } : {}),
     ...(grade ? { grade } : {}),
@@ -102,6 +110,10 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   const instance = request.nextUrl.pathname;
+  const auth = requireAuth(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
 
   const bodyResult = await parseJsonBody(request);
   if (!bodyResult.ok) {
@@ -116,17 +128,22 @@ export async function POST(request: NextRequest) {
   const { title, type, status, origin, grade, uploader, notes, sizeKB } =
     parsedBody.data;
 
+  // EXPORTER tidak dapat menetapkan status Verified/Rejected sendiri saat membuat dokumen.
+  const effectiveStatus =
+    auth.user.role === "EXPORTER" ? "Pending" : (status ?? "Pending");
+
   try {
     const document = await db.document.create({
       data: {
         title,
         type,
-        status: status ?? "Pending",
+        status: effectiveStatus,
         origin,
         grade,
         uploader,
         notes: notes ?? null,
         sizeKB: sizeKB ?? 0,
+        ownerId: auth.user.id,
       },
     });
 

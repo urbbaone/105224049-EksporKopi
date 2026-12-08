@@ -11,15 +11,43 @@ import { NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import db from "@/src/lib/db";
 import { GET, POST } from "@/app/api/v1/documents/route";
+import { createSessionToken } from "@/src/lib/auth/session";
+import { hashPassword } from "@/src/lib/auth/password";
+
+let authToken = "";
 
 function makeRequest(url: string, init?: RequestInit) {
-  return new NextRequest(new URL(url, "http://localhost:3000"), init as never);
+  const headers = new Headers(init?.headers);
+  if (!headers.has("authorization")) {
+    headers.set("authorization", `Bearer ${authToken}`);
+  }
+  return new NextRequest(new URL(url, "http://localhost:3000"), {
+    ...init,
+    headers,
+  } as never);
 }
 
 describe("API /api/v1/documents", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await db.document.deleteMany();
+    await db.user.deleteMany();
+
+    const user = await db.user.create({
+      data: {
+        name: "Bagas Eksportir",
+        email: "bagas.api@test.local",
+        passwordHash: hashPassword("TestPass123!"),
+        role: "EXPORTER",
+      },
+    });
+    authToken = createSessionToken({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+    });
+
     await db.document.create({
       data: {
         title: "Sertifikat Ekspor Gayo 01",
@@ -29,6 +57,7 @@ describe("API /api/v1/documents", () => {
         grade: "Grade 1",
         uploader: "Bagas",
         sizeKB: 120,
+        ownerId: user.id,
       },
     });
   });

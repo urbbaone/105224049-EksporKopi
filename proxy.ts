@@ -7,15 +7,35 @@ const renamed: Record<string, string> = {
   "/tentang": "/about",
 };
 
+const PROTECTED_PREFIXES = ["/dashboard", "/documents", "/upload", "/unggah"];
+const SESSION_COOKIE_NAME = "nce_session";
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const first = pathname.split("/")[1] ?? "";
-  if (hasLocale(first)) return;
+  const segments = pathname.split("/");
+  const first = segments[1] ?? "";
 
-  const locale = negotiateLocale(request.headers.get("accept-language"));
-  const target = renamed[pathname] ?? pathname;
-  request.nextUrl.pathname = target === "/" ? `/${locale}` : `/${locale}${target}`;
-  return NextResponse.redirect(request.nextUrl);
+  if (!hasLocale(first)) {
+    const locale = negotiateLocale(request.headers.get("accept-language"));
+    const target = renamed[pathname] ?? pathname;
+    request.nextUrl.pathname = target === "/" ? `/${locale}` : `/${locale}${target}`;
+    return NextResponse.redirect(request.nextUrl);
+  }
+
+  // Periksa keberadaan cookie sesi untuk rute operasional terproteksi
+  const restPath = `/${segments.slice(2).join("/")}`;
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => restPath === prefix || restPath.startsWith(`${prefix}/`)
+  );
+
+  if (isProtected) {
+    const hasSessionCookie = Boolean(request.cookies.get(SESSION_COOKIE_NAME)?.value);
+    if (!hasSessionCookie) {
+      const loginUrl = new URL(`/${first}/login`, request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
 }
 
 export const config = {

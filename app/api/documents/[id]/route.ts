@@ -4,11 +4,22 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import db from "@/src/lib/db";
+import {
+  canDeleteDocument,
+  canReadDocument,
+  forbiddenProblem,
+  requireAuth,
+} from "@/src/lib/auth/rbac";
 
 type Params = { params: Promise<{ id: string }> };
 
 // ── GET /api/documents/[id] — Ambil satu dokumen ───────────────────────────
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params }: Params) {
+  const auth = requireAuth(req);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const { id } = await params;
 
   try {
@@ -18,6 +29,13 @@ export async function GET(_req: NextRequest, { params }: Params) {
       return NextResponse.json(
         { success: false, message: "Dokumen tidak ditemukan." },
         { status: 404 }
+      );
+    }
+
+    if (!canReadDocument(auth.user, document)) {
+      return forbiddenProblem(
+        req.nextUrl.pathname,
+        "Anda tidak memiliki izin untuk mengakses dokumen ini."
       );
     }
 
@@ -32,7 +50,12 @@ export async function GET(_req: NextRequest, { params }: Params) {
 }
 
 // ── DELETE /api/documents/[id] — Hapus dokumen ──────────────────────────────
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, { params }: Params) {
+  const auth = requireAuth(req);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const { id } = await params;
 
   try {
@@ -41,6 +64,13 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
       return NextResponse.json(
         { success: false, message: "Dokumen tidak ditemukan." },
         { status: 404 }
+      );
+    }
+
+    if (!canDeleteDocument(auth.user, existing)) {
+      return forbiddenProblem(
+        req.nextUrl.pathname,
+        "Anda tidak memiliki izin untuk menghapus dokumen ini."
       );
     }
 

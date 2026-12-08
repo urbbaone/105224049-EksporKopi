@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Modal from "@/src/components/Modal";
 import { Container, SectionHeading, StatusPill, Button, buttonClass, cn } from "@/src/components/ui";
 import Link from "next/link";
@@ -26,30 +27,49 @@ const docTypeOptions: DbDocument["type"][] = [
 ];
 
 export default function DocumentsPage() {
+  const router = useRouter();
+  const params = useParams<{ lang: string }>();
+  const lang = params?.lang ?? "id";
+
   const [documents, setDocuments] = useState<DbDocument[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("All");
   const [typeFilter, setTypeFilter] = useState<FilterType>("All");
   const [selectedDoc, setSelectedDoc] = useState<DbDocument | null>(null);
 
-  // Ambil dokumen dari API (PostgreSQL via Prisma)
+  // Ambil dokumen dari API v1 (PostgreSQL via Prisma, terproteksi sesi & kepemilikan)
   useEffect(() => {
-    fetch("/api/documents")
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success) setDocuments(json.data);
+    fetch("/api/v1/documents?limit=50")
+      .then(async (res) => {
+        if (res.status === 401) {
+          router.push(`/${lang}/login?next=/${lang}/documents`);
+          return null;
+        }
+        const json = await res.json();
+        if (!res.ok) {
+          setErrorMsg(json?.detail ?? "Gagal memuat dokumen.");
+          return null;
+        }
+        return json;
       })
-      .catch(console.error)
+      .then((json) => {
+        if (json?.data) setDocuments(json.data);
+      })
+      .catch(() => setErrorMsg("Terjadi kesalahan jaringan saat memuat dokumen."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [lang, router]);
 
-  // Hapus dokumen
+  // Hapus dokumen (mengembalikan 403 Problem Details bila bukan pemilik/admin)
   const handleDelete = async (id: string) => {
     if (!confirm("Yakin ingin menghapus dokumen ini?")) return;
-    const res = await fetch(`/api/documents/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/v1/documents/${id}`, { method: "DELETE" });
     if (res.ok) {
       setDocuments((prev) => prev.filter((d) => d.id !== id));
       setSelectedDoc(null);
+    } else {
+      const json = await res.json().catch(() => null);
+      setErrorMsg(json?.detail ?? "Anda tidak memiliki izin untuk menghapus dokumen ini.");
     }
   };
 
@@ -81,6 +101,11 @@ export default function DocumentsPage() {
 
       <section className="py-12 lg:py-16">
         <Container width="wide" className="space-y-8">
+          {errorMsg && (
+            <div role="alert" className="rounded-card border border-cherry/40 bg-cherry/5 px-4 py-3 text-sm text-cherry-deep">
+              {errorMsg}
+            </div>
+          )}
           {/* Filters */}
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-4">

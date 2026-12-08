@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import db from "@/src/lib/db";
 import { z } from "zod";
+import { requireAuth } from "@/src/lib/auth/rbac";
 
 // ── Skema validasi server-side ──────────────────────────────────────────────
 const createDocumentSchema = z.object({
@@ -22,10 +23,16 @@ const createDocumentSchema = z.object({
   notes: z.string().max(300).optional(),
 });
 
-// ── GET /api/documents — Ambil semua dokumen ────────────────────────────────
-export async function GET() {
+// ── GET /api/documents — Ambil dokumen sesuai peran & kepemilikan ───────────
+export async function GET(request: NextRequest) {
+  const auth = requireAuth(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   try {
     const documents = await db.document.findMany({
+      where: auth.user.role === "EXPORTER" ? { ownerId: auth.user.id } : undefined,
       orderBy: { createdAt: "desc" }, // Dokumen terbaru tampil pertama
     });
 
@@ -41,6 +48,11 @@ export async function GET() {
 
 // ── POST /api/documents — Buat dokumen baru ─────────────────────────────────
 export async function POST(request: NextRequest) {
+  const auth = requireAuth(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   try {
     const body = await request.json();
 
@@ -65,6 +77,7 @@ export async function POST(request: NextRequest) {
         uploader,
         notes: notes ?? null,
         status: "Pending", // Default status baru
+        ownerId: auth.user.id,
       },
     });
 
