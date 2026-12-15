@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import TautanNav, { type Tautan } from "@/components/TautanNav";
+import { TombolKeluar } from "@/components/TombolKeluar";
 
 interface SiteHeaderProps {
   namaProduk: string;
@@ -24,6 +25,7 @@ export default function SiteHeader({ namaProduk, tautan }: SiteHeaderProps) {
         <Suspense fallback={<TautanPolos tautan={tautan} />}>
           <TautanNav tautan={tautan} />
         </Suspense>
+        <TombolKeluar />
       </nav>
     </header>
   );

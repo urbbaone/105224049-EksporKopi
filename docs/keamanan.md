@@ -82,3 +82,13 @@ Seluruh pengujian dijalankan menggunakan data sintetis (`@sintetis.test`, `@test
 1. **Pencabutan Sesi Server-Side (*Token Revocation*)**: Token sesi saat ini bersifat *stateless* (ditandatangani HMAC dengan TTL 24 jam). Jika akun dikompromikan sebelum 24 jam, token lama tetap valid hingga kadaluwarsa. Pada Final Project, tabel `Session` di PostgreSQL dapat ditambahkan untuk mendukung *instant revocation* dan manajemen perangkat aktif.
 2. **Rate Limiting pada Endpoint Autentikasi**: Endpoint `/api/v1/auth/login` dan `/api/v1/auth/register` belum dilengkapi *rate limiting* berbasis IP/akun. Pada Final Project, perlu ditambahkan pembatasan laju permintaan untuk memitigasi serangan *credential stuffing* dan *brute-force*.
 3. **Skema `coffee_export_db` Lama**: Lingkungan lokal yang memiliki data legacy sebelum migrasi `User` perlu diselaraskan dengan migrasi Prisma penuh sebelum *deployment* produksi.
+
+
+## Matriks Akses Modul 10 (Better Auth & Otorisasi Berlapis)
+
+| Resource : Aksi | Tamu (Unauthenticated) | PENGGUNA | ADMIN |
+|---|---|---|---|
+| `item:buat` | Ditolak (401) | Diizinkan | Diizinkan |
+| `item:kelola-semua` | Ditolak (401) | Ditolak (403 / 404 pada objek orang lain) | Diizinkan |
+| `pengguna:lihat` | Ditolak (401) | Ditolak (403) | Diizinkan |
+| `pengguna:ubah-peran` | Ditolak (401) | Ditolak (403) | Diizinkan |

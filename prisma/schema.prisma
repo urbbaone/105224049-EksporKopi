@@ -14,6 +14,7 @@ datasource db {
 // ─────────────────────────────────────────────────────────
 // Peran pengguna (RBAC)
 // ─────────────────────────────────────────────────────────
+
 enum Role {
   EXPORTER
   VERIFIER
@@ -36,15 +37,16 @@ enum KeyStatus {
 // Private key selalu disimpan terbungkus AES-256-GCM (wrappedPrivateKey),
 // tidak pernah disimpan dalam bentuk plaintext atau dikembalikan ke klien.
 // ─────────────────────────────────────────────────────────
+
 model CryptoKey {
   id                String     @id @default(cuid())
   keyId             String     @unique
   purpose           KeyPurpose
-  algorithm         String     // "Ed25519" | "X25519"
+  algorithm         String // "Ed25519" | "X25519"
   version           Int        @default(1)
   status            KeyStatus  @default(ACTIVE)
   publicKeyPem      String
-  wrappedPrivateKey String     // AES-256-GCM wrapped PKCS8 PEM
+  wrappedPrivateKey String // AES-256-GCM wrapped PKCS8 PEM
   ownerId           String?
   owner             User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   rotatedAt         DateTime?
@@ -52,28 +54,35 @@ model CryptoKey {
   revocationReason  String?
   expiresAt         DateTime?
 
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([purpose, status])
   @@index([ownerId])
-  @@map("crypto_keys")
+    @@map("crypto_keys")
 }
 
 // ─────────────────────────────────────────────────────────
 // Model pengguna untuk autentikasi & kontrol kepemilikan
 // ─────────────────────────────────────────────────────────
+
 model User {
   id           String      @id @default(cuid())
   name         String
   email        String      @unique
-  passwordHash String
+  passwordHash String?
   role         Role        @default(EXPORTER)
   documents    Document[]
+  items        Document[]  @relation("DocumentPemilik")
   cryptoKeys   CryptoKey[]
 
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  emailVerified Boolean   @default(false)
+  image         String?
+  sessions      Session[]
+  accounts      Account[]
 
   @@map("users")
 }
@@ -81,32 +90,86 @@ model User {
 // ─────────────────────────────────────────────────────────
 // Model utama: Dokumen ekspor kopi
 // ─────────────────────────────────────────────────────────
+
 model Document {
-  id                 String    @id @default(cuid())  // ID unik otomatis
-  title              String                          // Judul dokumen
-  type               String                          // Jenis: Certificate, Invoice, dll.
-  status             String    @default("Pending")   // Status: Pending | Verified | Rejected
-  origin             String                          // Asal daerah kopi
-  grade              String                          // Grade kopi: Grade 1/2/3
-  uploader           String                          // Nama pengunggah
-  notes              String?                         // Catatan tambahan (opsional)
-  sizeKB             Int       @default(0)            // Ukuran file (placeholder)
+  id       String  @id @default(cuid()) // ID unik otomatis
+  title    String // Judul dokumen
+  type     String // Jenis: Certificate, Invoice, dll.
+  status   String  @default("Pending") // Status: Pending | Verified | Rejected
+  origin   String // Asal daerah kopi
+  grade    String // Grade kopi: Grade 1/2/3
+  uploader String // Nama pengunggah
+  notes    String? // Catatan tambahan (opsional)
+  sizeKB   Int     @default(0) // Ukuran file (placeholder)
 
   // Integrasi Tanda Tangan Digital Ed25519 (Bagian A)
-  signature          String?                         // Base64 Ed25519 signature
-  signatureAlgorithm String?                         // "Ed25519"
-  signatureKeyId     String?                         // Referensi keyId penandatangan
-  payloadHash        String?                         // SHA-256 hex dari canonical payload
-  verifiedBy         String?                         // ID verifikator (VERIFIER/ADMIN)
-  verifiedAt         DateTime?                       // Waktu penandatanganan
+  signature          String? // Base64 Ed25519 signature
+  signatureAlgorithm String? // "Ed25519"
+  signatureKeyId     String? // Referensi keyId penandatangan
+  payloadHash        String? // SHA-256 hex dari canonical payload
+  verifiedBy         String? // ID verifikator (VERIFIER/ADMIN)
+  verifiedAt         DateTime? // Waktu penandatanganan
 
-  ownerId            String?                         // Relasi pemilik dokumen (IDOR check)
-  owner              User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  ownerId String? // Relasi pemilik dokumen (IDOR check)
+  owner   User?   @relation(fields: [ownerId], references: [id], onDelete: SetNull)
 
-  createdAt          DateTime  @default(now())       // Waktu upload
-  updatedAt          DateTime  @updatedAt            // Waktu update terakhir
+  pemilikId String?
+  pemilik   User?   @relation("DocumentPemilik", fields: [pemilikId], references: [id], onDelete: Cascade)
 
+  createdAt DateTime @default(now()) // Waktu upload
+  updatedAt DateTime @updatedAt // Waktu update terakhir
+
+  // Nama tabel di database
   @@index([ownerId])
+  @@index([pemilikId])
   @@index([signatureKeyId])
-  @@map("documents")                        // Nama tabel di database
+  @@map("documents")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }

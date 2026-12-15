@@ -51,6 +51,7 @@ export type DocumentMinAggregateOutputType = {
   verifiedBy: string | null
   verifiedAt: Date | null
   ownerId: string | null
+  pemilikId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +73,7 @@ export type DocumentMaxAggregateOutputType = {
   verifiedBy: string | null
   verifiedAt: Date | null
   ownerId: string | null
+  pemilikId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -93,6 +95,7 @@ export type DocumentCountAggregateOutputType = {
   verifiedBy: number
   verifiedAt: number
   ownerId: number
+  pemilikId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -124,6 +127,7 @@ export type DocumentMinAggregateInputType = {
   verifiedBy?: true
   verifiedAt?: true
   ownerId?: true
+  pemilikId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -145,6 +149,7 @@ export type DocumentMaxAggregateInputType = {
   verifiedBy?: true
   verifiedAt?: true
   ownerId?: true
+  pemilikId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -166,6 +171,7 @@ export type DocumentCountAggregateInputType = {
   verifiedBy?: true
   verifiedAt?: true
   ownerId?: true
+  pemilikId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -274,6 +280,7 @@ export type DocumentGroupByOutputType = {
   verifiedBy: string | null
   verifiedAt: Date | null
   ownerId: string | null
+  pemilikId: string | null
   createdAt: Date
   updatedAt: Date
   _count: DocumentCountAggregateOutputType | null
@@ -318,9 +325,11 @@ export type DocumentWhereInput = {
   verifiedBy?: Prisma.StringNullableFilter<"Document"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableFilter<"Document"> | string | null
+  pemilikId?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  pemilik?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -340,9 +349,11 @@ export type DocumentOrderByWithRelationInput = {
   verifiedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pemilikId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
+  pemilik?: Prisma.UserOrderByWithRelationInput
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -365,9 +376,11 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   verifiedBy?: Prisma.StringNullableFilter<"Document"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableFilter<"Document"> | string | null
+  pemilikId?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  pemilik?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type DocumentOrderByWithAggregationInput = {
@@ -387,6 +400,7 @@ export type DocumentOrderByWithAggregationInput = {
   verifiedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pemilikId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DocumentCountOrderByAggregateInput
@@ -416,6 +430,7 @@ export type DocumentScalarWhereWithAggregatesInput = {
   verifiedBy?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
   verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  pemilikId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
 }
@@ -439,6 +454,7 @@ export type DocumentCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner?: Prisma.UserCreateNestedOneWithoutDocumentsInput
+  pemilik?: Prisma.UserCreateNestedOneWithoutItemsInput
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -458,6 +474,7 @@ export type DocumentUncheckedCreateInput = {
   verifiedBy?: string | null
   verifiedAt?: Date | string | null
   ownerId?: string | null
+  pemilikId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -481,6 +498,7 @@ export type DocumentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneWithoutDocumentsNestedInput
+  pemilik?: Prisma.UserUpdateOneWithoutItemsNestedInput
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -500,6 +518,7 @@ export type DocumentUncheckedUpdateInput = {
   verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pemilikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -521,6 +540,7 @@ export type DocumentCreateManyInput = {
   verifiedBy?: string | null
   verifiedAt?: Date | string | null
   ownerId?: string | null
+  pemilikId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -562,6 +582,7 @@ export type DocumentUncheckedUpdateManyInput = {
   verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pemilikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -593,6 +614,7 @@ export type DocumentCountOrderByAggregateInput = {
   verifiedBy?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  pemilikId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -618,6 +640,7 @@ export type DocumentMaxOrderByAggregateInput = {
   verifiedBy?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  pemilikId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -639,6 +662,7 @@ export type DocumentMinOrderByAggregateInput = {
   verifiedBy?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  pemilikId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -654,10 +678,24 @@ export type DocumentCreateNestedManyWithoutOwnerInput = {
   connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
 }
 
+export type DocumentCreateNestedManyWithoutPemilikInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPemilikInput, Prisma.DocumentUncheckedCreateWithoutPemilikInput> | Prisma.DocumentCreateWithoutPemilikInput[] | Prisma.DocumentUncheckedCreateWithoutPemilikInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPemilikInput | Prisma.DocumentCreateOrConnectWithoutPemilikInput[]
+  createMany?: Prisma.DocumentCreateManyPemilikInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
 export type DocumentUncheckedCreateNestedManyWithoutOwnerInput = {
   create?: Prisma.XOR<Prisma.DocumentCreateWithoutOwnerInput, Prisma.DocumentUncheckedCreateWithoutOwnerInput> | Prisma.DocumentCreateWithoutOwnerInput[] | Prisma.DocumentUncheckedCreateWithoutOwnerInput[]
   connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutOwnerInput | Prisma.DocumentCreateOrConnectWithoutOwnerInput[]
   createMany?: Prisma.DocumentCreateManyOwnerInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUncheckedCreateNestedManyWithoutPemilikInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPemilikInput, Prisma.DocumentUncheckedCreateWithoutPemilikInput> | Prisma.DocumentCreateWithoutPemilikInput[] | Prisma.DocumentUncheckedCreateWithoutPemilikInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPemilikInput | Prisma.DocumentCreateOrConnectWithoutPemilikInput[]
+  createMany?: Prisma.DocumentCreateManyPemilikInputEnvelope
   connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
 }
 
@@ -675,6 +713,20 @@ export type DocumentUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
 }
 
+export type DocumentUpdateManyWithoutPemilikNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPemilikInput, Prisma.DocumentUncheckedCreateWithoutPemilikInput> | Prisma.DocumentCreateWithoutPemilikInput[] | Prisma.DocumentUncheckedCreateWithoutPemilikInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPemilikInput | Prisma.DocumentCreateOrConnectWithoutPemilikInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutPemilikInput | Prisma.DocumentUpsertWithWhereUniqueWithoutPemilikInput[]
+  createMany?: Prisma.DocumentCreateManyPemilikInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutPemilikInput | Prisma.DocumentUpdateWithWhereUniqueWithoutPemilikInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutPemilikInput | Prisma.DocumentUpdateManyWithWhereWithoutPemilikInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
 export type DocumentUncheckedUpdateManyWithoutOwnerNestedInput = {
   create?: Prisma.XOR<Prisma.DocumentCreateWithoutOwnerInput, Prisma.DocumentUncheckedCreateWithoutOwnerInput> | Prisma.DocumentCreateWithoutOwnerInput[] | Prisma.DocumentUncheckedCreateWithoutOwnerInput[]
   connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutOwnerInput | Prisma.DocumentCreateOrConnectWithoutOwnerInput[]
@@ -686,6 +738,20 @@ export type DocumentUncheckedUpdateManyWithoutOwnerNestedInput = {
   connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
   update?: Prisma.DocumentUpdateWithWhereUniqueWithoutOwnerInput | Prisma.DocumentUpdateWithWhereUniqueWithoutOwnerInput[]
   updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutOwnerInput | Prisma.DocumentUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentUncheckedUpdateManyWithoutPemilikNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPemilikInput, Prisma.DocumentUncheckedCreateWithoutPemilikInput> | Prisma.DocumentCreateWithoutPemilikInput[] | Prisma.DocumentUncheckedCreateWithoutPemilikInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPemilikInput | Prisma.DocumentCreateOrConnectWithoutPemilikInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutPemilikInput | Prisma.DocumentUpsertWithWhereUniqueWithoutPemilikInput[]
+  createMany?: Prisma.DocumentCreateManyPemilikInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutPemilikInput | Prisma.DocumentUpdateWithWhereUniqueWithoutPemilikInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutPemilikInput | Prisma.DocumentUpdateManyWithWhereWithoutPemilikInput[]
   deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
 }
 
@@ -707,6 +773,7 @@ export type DocumentCreateWithoutOwnerInput = {
   verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pemilik?: Prisma.UserCreateNestedOneWithoutItemsInput
 }
 
 export type DocumentUncheckedCreateWithoutOwnerInput = {
@@ -725,6 +792,7 @@ export type DocumentUncheckedCreateWithoutOwnerInput = {
   payloadHash?: string | null
   verifiedBy?: string | null
   verifiedAt?: Date | string | null
+  pemilikId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -736,6 +804,58 @@ export type DocumentCreateOrConnectWithoutOwnerInput = {
 
 export type DocumentCreateManyOwnerInputEnvelope = {
   data: Prisma.DocumentCreateManyOwnerInput | Prisma.DocumentCreateManyOwnerInput[]
+  skipDuplicates?: boolean
+}
+
+export type DocumentCreateWithoutPemilikInput = {
+  id?: string
+  title: string
+  type: string
+  status?: string
+  origin: string
+  grade: string
+  uploader: string
+  notes?: string | null
+  sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutDocumentsInput
+}
+
+export type DocumentUncheckedCreateWithoutPemilikInput = {
+  id?: string
+  title: string
+  type: string
+  status?: string
+  origin: string
+  grade: string
+  uploader: string
+  notes?: string | null
+  sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DocumentCreateOrConnectWithoutPemilikInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutPemilikInput, Prisma.DocumentUncheckedCreateWithoutPemilikInput>
+}
+
+export type DocumentCreateManyPemilikInputEnvelope = {
+  data: Prisma.DocumentCreateManyPemilikInput | Prisma.DocumentCreateManyPemilikInput[]
   skipDuplicates?: boolean
 }
 
@@ -775,8 +895,25 @@ export type DocumentScalarWhereInput = {
   verifiedBy?: Prisma.StringNullableFilter<"Document"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
   ownerId?: Prisma.StringNullableFilter<"Document"> | string | null
+  pemilikId?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
+}
+
+export type DocumentUpsertWithWhereUniqueWithoutPemilikInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutPemilikInput, Prisma.DocumentUncheckedUpdateWithoutPemilikInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutPemilikInput, Prisma.DocumentUncheckedCreateWithoutPemilikInput>
+}
+
+export type DocumentUpdateWithWhereUniqueWithoutPemilikInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutPemilikInput, Prisma.DocumentUncheckedUpdateWithoutPemilikInput>
+}
+
+export type DocumentUpdateManyWithWhereWithoutPemilikInput = {
+  where: Prisma.DocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateManyMutationInput, Prisma.DocumentUncheckedUpdateManyWithoutPemilikInput>
 }
 
 export type DocumentCreateManyOwnerInput = {
@@ -795,6 +932,28 @@ export type DocumentCreateManyOwnerInput = {
   payloadHash?: string | null
   verifiedBy?: string | null
   verifiedAt?: Date | string | null
+  pemilikId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DocumentCreateManyPemilikInput = {
+  id?: string
+  title: string
+  type: string
+  status?: string
+  origin: string
+  grade: string
+  uploader: string
+  notes?: string | null
+  sizeKB?: number
+  signature?: string | null
+  signatureAlgorithm?: string | null
+  signatureKeyId?: string | null
+  payloadHash?: string | null
+  verifiedBy?: string | null
+  verifiedAt?: Date | string | null
+  ownerId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -817,6 +976,7 @@ export type DocumentUpdateWithoutOwnerInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pemilik?: Prisma.UserUpdateOneWithoutItemsNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutOwnerInput = {
@@ -835,6 +995,7 @@ export type DocumentUncheckedUpdateWithoutOwnerInput = {
   payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pemilikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -855,6 +1016,70 @@ export type DocumentUncheckedUpdateManyWithoutOwnerInput = {
   payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pemilikId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DocumentUpdateWithoutPemilikInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  uploader?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutDocumentsNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutPemilikInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  uploader?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DocumentUncheckedUpdateManyWithoutPemilikInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  uploader?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeKB?: Prisma.IntFieldUpdateOperationsInput | number
+  signature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureAlgorithm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  payloadHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -878,9 +1103,11 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   verifiedBy?: boolean
   verifiedAt?: boolean
   ownerId?: boolean
+  pemilikId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.Document$ownerArgs<ExtArgs>
+  pemilik?: boolean | Prisma.Document$pemilikArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -900,9 +1127,11 @@ export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   verifiedBy?: boolean
   verifiedAt?: boolean
   ownerId?: boolean
+  pemilikId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.Document$ownerArgs<ExtArgs>
+  pemilik?: boolean | Prisma.Document$pemilikArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -922,9 +1151,11 @@ export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   verifiedBy?: boolean
   verifiedAt?: boolean
   ownerId?: boolean
+  pemilikId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.Document$ownerArgs<ExtArgs>
+  pemilik?: boolean | Prisma.Document$pemilikArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectScalar = {
@@ -944,25 +1175,30 @@ export type DocumentSelectScalar = {
   verifiedBy?: boolean
   verifiedAt?: boolean
   ownerId?: boolean
+  pemilikId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "status" | "origin" | "grade" | "uploader" | "notes" | "sizeKB" | "signature" | "signatureAlgorithm" | "signatureKeyId" | "payloadHash" | "verifiedBy" | "verifiedAt" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["document"]>
+export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "status" | "origin" | "grade" | "uploader" | "notes" | "sizeKB" | "signature" | "signatureAlgorithm" | "signatureKeyId" | "payloadHash" | "verifiedBy" | "verifiedAt" | "ownerId" | "pemilikId" | "createdAt" | "updatedAt", ExtArgs["result"]["document"]>
 export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Document$ownerArgs<ExtArgs>
+  pemilik?: boolean | Prisma.Document$pemilikArgs<ExtArgs>
 }
 export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Document$ownerArgs<ExtArgs>
+  pemilik?: boolean | Prisma.Document$pemilikArgs<ExtArgs>
 }
 export type DocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Document$ownerArgs<ExtArgs>
+  pemilik?: boolean | Prisma.Document$pemilikArgs<ExtArgs>
 }
 
 export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Document"
   objects: {
     owner: Prisma.$UserPayload<ExtArgs> | null
+    pemilik: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -981,6 +1217,7 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     verifiedBy: string | null
     verifiedAt: Date | null
     ownerId: string | null
+    pemilikId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["document"]>
@@ -1378,6 +1615,7 @@ readonly fields: DocumentFieldRefs;
 export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.Document$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  pemilik<T extends Prisma.Document$pemilikArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$pemilikArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1423,6 +1661,7 @@ export interface DocumentFieldRefs {
   readonly verifiedBy: Prisma.FieldRef<"Document", 'String'>
   readonly verifiedAt: Prisma.FieldRef<"Document", 'DateTime'>
   readonly ownerId: Prisma.FieldRef<"Document", 'String'>
+  readonly pemilikId: Prisma.FieldRef<"Document", 'String'>
   readonly createdAt: Prisma.FieldRef<"Document", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Document", 'DateTime'>
 }
@@ -1829,6 +2068,25 @@ export type DocumentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
  * Document.owner
  */
 export type Document$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Document.pemilik
+ */
+export type Document$pemilikArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

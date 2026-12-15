@@ -52,6 +52,7 @@ Proses ekspor kopi Indonesia melibatkan banyak dokumen lintas instansi. Platform
 | Language | TypeScript |
 | Styling | Tailwind CSS v4 |
 | Form & Validasi | React Hook Form + Zod |
+| Autentikasi & Otorisasi | Better Auth (`better-auth@1.7.30`) |
 | Font | Geist (Vercel) |
 
 ---
