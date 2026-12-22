@@ -1,11 +1,10 @@
+import { Suspense } from "react";
 import { sesiWajib } from "@/lib/dal";
 import { daftarItemMilik } from "@/lib/layanan/item";
 import { buatItem } from "./actions";
 import { FormHapusItem } from "./form-hapus-item";
 
-export const dynamic = "force-dynamic";
-
-export default async function HalamanDasbor() {
+async function KontenDasbor() {
   const { user, pengguna } = await sesiWajib();
   const items = await daftarItemMilik(pengguna);
 
@@ -27,35 +26,65 @@ export default async function HalamanDasbor() {
           }}
           className="grid gap-3 sm:grid-cols-2"
         >
-          <input
-            name="title"
-            required
-            placeholder="Judul item"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            name="type"
-            required
-            placeholder="Jenis (mis. Certificate)"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            name="origin"
-            required
-            placeholder="Asal daerah (mis. Aceh Gayo)"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            name="grade"
-            required
-            placeholder="Grade (mis. Grade 1)"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            name="notes"
-            placeholder="Catatan (opsional)"
-            className="rounded-md border px-3 py-2 text-sm sm:col-span-2"
-          />
+          <div>
+            <label htmlFor="item-title" className="mb-1 block text-xs font-medium">
+              Judul Item
+            </label>
+            <input
+              id="item-title"
+              name="title"
+              required
+              placeholder="Judul item"
+              className="w-full rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="item-type" className="mb-1 block text-xs font-medium">
+              Jenis Dokumen
+            </label>
+            <input
+              id="item-type"
+              name="type"
+              required
+              placeholder="Jenis (mis. Certificate)"
+              className="w-full rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="item-origin" className="mb-1 block text-xs font-medium">
+              Asal Daerah
+            </label>
+            <input
+              id="item-origin"
+              name="origin"
+              required
+              placeholder="Asal daerah (mis. Aceh Gayo)"
+              className="w-full rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="item-grade" className="mb-1 block text-xs font-medium">
+              Grade Kopi
+            </label>
+            <input
+              id="item-grade"
+              name="grade"
+              required
+              placeholder="Grade (mis. Grade 1)"
+              className="w-full rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="item-notes" className="mb-1 block text-xs font-medium">
+              Catatan
+            </label>
+            <input
+              id="item-notes"
+              name="notes"
+              placeholder="Catatan (opsional)"
+              className="w-full rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
           <button
             type="submit"
             className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 sm:col-span-2"
@@ -95,5 +124,19 @@ export default async function HalamanDasbor() {
         )}
       </section>
     </main>
+  );
+}
+
+export default function HalamanDasbor() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-4xl px-4 py-8">
+          <p className="text-sm text-neutral-600">Memuat dasbor...</p>
+        </main>
+      }
+    >
+      <KontenDasbor />
+    </Suspense>
   );
 }

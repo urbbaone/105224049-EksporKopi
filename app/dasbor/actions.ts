@@ -5,20 +5,13 @@ import { z } from "zod";
 import { ambilSesi } from "@/lib/dal";
 import { boleh } from "@/lib/otorisasi";
 import { buatItemMilik, hapusItemMilik } from "@/lib/layanan/item";
+import { skemaBuatItem } from "@/lib/schema";
 
 export type DasborActionState = {
   error?: string;
 } | null;
 
-const SkemaBuatItem = z.object({
-  title: z.string().trim().min(1, "Judul item wajib diisi.").max(200),
-  type: z.string().trim().min(1, "Jenis item wajib diisi.").max(100),
-  origin: z.string().trim().min(1, "Asal daerah wajib diisi.").max(100),
-  grade: z.string().trim().min(1, "Grade wajib diisi.").max(50),
-  notes: z.string().trim().max(500).optional(),
-});
-
-const SkemaHapusItem = z.object({
+const SkemaHapusItem = z.strictObject({
   id: z.string().trim().min(1, "ID item tidak valid."),
 });
 
@@ -35,7 +28,7 @@ export async function buatItem(
     return { error: "Anda tidak memiliki izin untuk membuat item." };
   }
 
-  const parsed = SkemaBuatItem.safeParse({
+  const parsed = skemaBuatItem.safeParse({
     title: formData.get("title"),
     type: formData.get("type"),
     origin: formData.get("origin"),

@@ -15,8 +15,8 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       role: {
-        type: ["PENGGUNA", "ADMIN"],
-        defaultValue: "PENGGUNA",
+        type: ["EXPORTER", "VERIFIER", "ADMIN"],
+        defaultValue: "EXPORTER",
         required: false,
         input: false,
       },

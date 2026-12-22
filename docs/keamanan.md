@@ -92,3 +92,16 @@ Seluruh pengujian dijalankan menggunakan data sintetis (`@sintetis.test`, `@test
 | `item:kelola-semua` | Ditolak (401) | Ditolak (403 / 404 pada objek orang lain) | Diizinkan |
 | `pengguna:lihat` | Ditolak (401) | Ditolak (403) | Diizinkan |
 | `pengguna:ubah-peran` | Ditolak (401) | Ditolak (403) | Diizinkan |
+
+
+---
+
+## 6. Tindak Lanjut Audit Dependensi (Modul 12)
+
+Audit dependensi produksi dijalankan dengan `npm audit --omit=dev --audit-level=high` (bukti tersimpan di `docs/bukti/audit-modul-12.txt`).
+
+- **Diperbaiki (`npm audit fix`, tanpa `--force`)**:
+  - `cross-spawn` (`critical`, GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f) berhasil diperbarui ke versi aman.
+- **Temuan Residual (`high`, kode keluar audit `1`) dan Mitigasinya**:
+  1. **`effect <=3.22.0` (`high`, GHSA-7589-6fvf-x4pw)** via `@prisma/config` → `prisma`: ReDoS pada regex `Schema.TemplateLiteral`. Tidak diperbaiki otomatis karena `npm audit fix --force` akan menurunkan versi `prisma` dari `7.10.1` ke `6.19.3` (*breaking downgrade* yang tidak kompatibel dengan `prisma.config.ts` dan `@prisma/adapter-pg` v7). **Mitigasi**: `effect` hanya dipakai oleh CLI konfigurasi Prisma saat build/migrasi dan tidak pernah menerima input dari pengguna akhir saat runtime; pembaruan akan dipantau melalui `.github/dependabot.yml` hingga rilis patch Prisma 7 tersedia.
+  2. **`mysql2 <=3.24.6` (`high`, GHSA-f763-mv98-7rv9)** via `prisma`: SQL injection pada mode MySQL `NO_BACKSLASH_ESCAPES`. Tidak diperbaiki via `--force` karena juga memaksa downgrade ke `prisma@6.19.3`. **Mitigasi**: Produk ini berjalan eksklusif di atas **PostgreSQL** (`@prisma/adapter-pg` + `pg`) dan tidak menggunakan driver maupun server MySQL sama sekali, sehingga permukaan serangan tidak dapat dieksploitasi pada aplikasi ini.

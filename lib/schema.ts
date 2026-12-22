@@ -20,7 +20,7 @@ export type Grade = z.infer<typeof gradeEnum>;
 // ---------------------------------------------------------------------------
 // 2. Skema utama formulir unggah dokumen ekspor (Zod 4)
 // ---------------------------------------------------------------------------
-export const skemaUnggah = z.object({
+export const skemaUnggah = z.strictObject({
   /** Judul dokumen ekspor — wajib, 5–120 karakter (dinormalisasi trim) */
   judul: z
     .string()
@@ -68,4 +68,34 @@ export const skemaUnggah = z.object({
 });
 
 export type DataUnggah = z.infer<typeof skemaUnggah>;
+
+// ---------------------------------------------------------------------------
+// 3. Skema pembuatan item / dokumen ekspor di Dasbor (Zod 4 strictObject)
+// ---------------------------------------------------------------------------
+export const skemaBuatItem = z.strictObject({
+  /** Judul item — wajib, 3–200 karakter (dinormalisasi trim sebelum min) */
+  title: z
+    .string()
+    .trim()
+    .min(3, "Judul minimal 3 karakter.")
+    .max(200, "Judul maksimal 200 karakter."),
+
+  /** Jenis / kategori dokumen — wajib, nilai terbatas (z.enum) */
+  type: jenisDocEnum,
+
+  /** Asal daerah kopi — wajib, 3–100 karakter */
+  origin: z
+    .string()
+    .trim()
+    .min(3, "Asal daerah minimal 3 karakter.")
+    .max(100, "Asal daerah maksimal 100 karakter."),
+
+  /** Grade kopi — wajib, nilai terbatas (z.enum) */
+  grade: gradeEnum,
+
+  /** Catatan tambahan — opsional, maks 500 karakter */
+  notes: z.string().trim().max(500, "Catatan maksimal 500 karakter.").optional(),
+});
+
+export type DataBuatItem = z.infer<typeof skemaBuatItem>;
 

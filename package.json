@@ -9,7 +9,13 @@
     "lint": "eslint",
     "test": "vitest",
     "test:run": "vitest run",
-    "db:test": "dotenv-cli -e .env.test -- prisma migrate deploy"
+    "test:unit": "vitest run --project unit",
+    "test:integrasi": "vitest run --project integrasi",
+    "test:cakupan": "vitest run --coverage",
+    "db:test": "dotenv-cli -e .env.test -- prisma migrate deploy",
+    "db:uji": "dotenv-cli -e .env.test -- tsx scripts/cek-db-uji.ts && dotenv-cli -e .env.test -- prisma migrate reset --force && dotenv-cli -e .env.test -- prisma db push && dotenv-cli -e .env.test -- tsx prisma/seed-uji.ts",
+    "e2e": "npm run db:uji && playwright test",
+    "uji:semua": "npm run lint && tsc --noEmit && npm run db:uji && npm run test:cakupan && npm run e2e"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
@@ -26,16 +32,23 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "dotenv-cli": "^11.1.0",
     "eslint": "^9",
     "eslint-config-next": "^16.5.0",
+    "jsdom": "^31.3.0",
     "prisma": "^7.10.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite": "^6.4.6",
     "vite-tsconfig-paths": "^6.1.1",

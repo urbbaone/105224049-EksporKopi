@@ -24,6 +24,15 @@ export async function daftarItemMilik(p: Pengguna) {
   });
 }
 
+export async function ambilItemMilik(p: Pengguna, id: string) {
+  return prisma.document.findFirst({
+    where: {
+      id,
+      ...cakupanItem(p),
+    },
+  });
+}
+
 export async function hapusItemMilik(p: Pengguna, id: string) {
   return prisma.document.deleteMany({
     where: {

@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const user = await db.user.findUnique({ where: { email } });
-    if (!user || !verifyStoredPassword(password, user.passwordHash)) {
+    if (!user || !user.passwordHash || !verifyStoredPassword(password, user.passwordHash)) {
       recordSecurityEvent({
         eventType: "AUTH_LOGIN_FAILED",
         severity: "MEDIUM",
